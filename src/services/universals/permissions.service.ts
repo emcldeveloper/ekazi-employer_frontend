@@ -5,12 +5,14 @@ export const getPermissions = async (
   search: string,
   page: number,
   limit: number,
+  guard_name: string,
 ) => {
   const res = await api.get("/permissions", {
     params: {
       search,
       page,
       limit,
+      guard_name,
     },
   });
   return res.data;

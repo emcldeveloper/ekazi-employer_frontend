@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -41,7 +41,6 @@ import { capitalizeText, formatDate } from "@/utils/helpers";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Job } from "@/@types/job";
 import { DataPagination } from "@/components/data-pagination";
-import CreateJob from "./CreateJob";
 import { useRolePermissions } from "@/hooks/useRolePermissions";
 import { PERMISSIONS } from "@/constants/role-permissions";
 
@@ -87,7 +86,11 @@ const JobsPage = () => {
         </div>
 
         {/* create job */}
-        {hasPermission(PERMISSIONS.POST_JOB) && <CreateJob />}
+        {hasPermission(PERMISSIONS.POST_JOB) && (
+          <Button asChild>
+            <Link to="/app/jobs/create">Create Job</Link>
+          </Button>
+        )}
       </header>
 
       {/* stats */}

@@ -30,11 +30,11 @@ const Permissions = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: permissionsData, isLoading } = usePermissions(
-    debouncedSearch,
+  const { data: permissionsData, isLoading } = usePermissions({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const permissions = permissionsData?.data ?? [];
 
@@ -64,19 +64,20 @@ const Permissions = () => {
           <TableRow>
             <TableHead>No.</TableHead>
             <TableHead>Name</TableHead>
+            <TableHead>Guard name</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading ? (
             <TableRow>
-              <TableCell colSpan={3} className="h-24 text-center">
+              <TableCell colSpan={4} className="h-24 text-center">
                 Loading permissions...
               </TableCell>
             </TableRow>
           ) : permissions.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={3} className="h-24 text-center">
+              <TableCell colSpan={4} className="h-24 text-center">
                 {search
                   ? "No permissions found matching your search."
                   : "No permissions available."}
@@ -87,6 +88,7 @@ const Permissions = () => {
               <TableRow key={permission.id}>
                 <TableCell>{index + 1}</TableCell>
                 <TableCell>{permission.name}</TableCell>
+                <TableCell>{permission.guardName}</TableCell>
                 <TableCell className="text-right">
                   <div>
                     <UpdatePermission permission={permission} />

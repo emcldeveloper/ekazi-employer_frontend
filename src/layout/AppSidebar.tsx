@@ -30,11 +30,12 @@ import {
   ChevronDown,
   Bell,
   MessageCircle,
+  BriefcaseBusiness,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { BASE_URL } from "@/config/config";
 import { useProfile } from "@/hooks/profile";
-import { PERMISSIONS } from "@/constants/role-permissions";
+import { PERMISSIONS, ROLES } from "@/constants/role-permissions";
 import { useRolePermissions } from "@/hooks/useRolePermissions";
 import { isRouteActive } from "@/utils/helpers";
 import { NavUser } from "@/components/nav-user";
@@ -44,6 +45,7 @@ type NavItem = {
   url: string;
   icon: LucideIcon;
   permission?: string;
+  roles?: number[];
   items?: {
     title: string;
     url: string;
@@ -88,12 +90,13 @@ const navItems: NavItem[] = [
     icon: MessageCircle,
     permission: PERMISSIONS.VIEW_SETTINGS,
   },
-  // {
-  //   title: "Clients",
-  //   url: "/clients",
-  //   icon: BriefcaseBusiness,
-  //  permission: PERMISSIONS.VIEW_CLIENT,
-  // },
+  {
+    title: "Clients",
+    url: "/app/clients",
+    icon: BriefcaseBusiness,
+    permission: PERMISSIONS.VIEW_CLIENT,
+    roles: [ROLES.RECRUITER],
+  },
   {
     title: "Tasks",
     url: "/app/tasks",
@@ -136,7 +139,7 @@ const navItems: NavItem[] = [
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const location = useLocation();
 
-  const { hasPermission } = useRolePermissions();
+  const { hasPermission, hasRole } = useRolePermissions();
 
   // Custom Logo for each company
   const { data: companyProfile } = useProfile();
@@ -192,7 +195,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenu>
               {navItems
                 .filter(
-                  (item) => !item.permission || hasPermission(item.permission),
+                  (item) =>
+                    (!item.permission || hasPermission(item.permission)) &&
+                    (!item.roles || hasRole(...item.roles)),
                 )
                 .map((item) => {
                   const Icon = item.icon;

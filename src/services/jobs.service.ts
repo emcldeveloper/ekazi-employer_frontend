@@ -50,7 +50,7 @@ export const getJobs = async (params: JobFilters = {}) => {
 };
 
 export const getJob = async (id: number) => {
-  const res = await api.get(`/employer/jobs/${id}`);
+  const res = await api.get(`/jobs/${id}`);
   return res.data?.data;
 };
 

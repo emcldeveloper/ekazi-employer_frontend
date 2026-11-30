@@ -24,10 +24,8 @@ export const threadMessages = async (threadId: number) => {
   return res.data;
 };
 
-export const sendThreadMessage = async (
-  threadId: number,
-  payload: SendMessagePayload,
-) => {
+// The thread is identified by payload.thread_id
+export const sendThreadMessage = async (payload: SendMessagePayload) => {
   const res = await api.post(`/correspondence/messages`, payload);
   return res.data;
 };

@@ -1,6 +1,8 @@
 import type { OptionType } from "./jobs";
 
 export type JobCreateForm = {
+  // Owner of the job; only sent on create (a recruiter's client or the company itself)
+  client_id?: number;
   position_id: string | number;
   type_id: number;
   quantity: number;

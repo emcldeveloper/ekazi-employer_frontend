@@ -41,6 +41,7 @@ const PermissionForm = ({ permission }: PermissionFormProps) => {
     if (permission) {
       reset({
         name: permission?.name,
+        guard_name: permission?.guardName,
       });
     }
   }, [permission, reset]);
@@ -83,10 +84,23 @@ const PermissionForm = ({ permission }: PermissionFormProps) => {
           <Input
             id="name"
             {...register("name", {
-              required: "Number of positions is required",
+              required: "Permission name is required",
             })}
           />
           {errors.name && <FieldError>{errors.name.message}</FieldError>}
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="guard_name">Guard name</FieldLabel>
+          <Input
+            id="guard_name"
+            defaultValue="new"
+            {...register("guard_name", {
+              required: "Guard name is required",
+            })}
+          />
+          {errors.guard_name && (
+            <FieldError>{errors.guard_name.message}</FieldError>
+          )}
         </Field>
       </FieldGroup>
 

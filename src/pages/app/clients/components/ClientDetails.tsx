@@ -1,50 +1,156 @@
-import { Building2, Globe, Mail, MapPin, Phone, Users } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link, useParams } from "react-router-dom";
+import {
+  ArrowLeftIcon,
+  BriefcaseBusiness,
+  Building2,
+  CalendarDays,
+  FileText,
+  Globe,
+  Mail,
+  MapPin,
+  Phone,
+  Users,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-
 import { Button } from "@/components/ui/button";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Spinner } from "@/components/ui/spinner";
 
-const client = {
-  id: 1,
-  companyName: "TechNova Ltd",
-  industry: "Technology",
-  status: "Active",
-  email: "contact@technova.co.tz",
-  phone: "+255 712 345 678",
-  website: "www.technova.co.tz",
-  location: "Dar es Salaam, Tanzania",
-  employees: 120,
-  foundedYear: 2018,
-  description:
-    "TechNova Ltd is a fast-growing technology company specializing in software development, cloud solutions, and digital transformation services across East Africa.",
+import { useClient } from "@/hooks/clients";
+import type { RecruiterClient } from "@/@types/clients";
+import { BASE_URL } from "@/config/config";
+import { formatDate } from "@/utils/helpers";
+import UpdateClient from "./UpdateClient";
+import ClientJobs from "./ClientJobs";
 
-  contactPerson: {
-    name: "Ibrahim Herith",
-    role: "HR Manager",
-    email: "ibrahim@technova.co.tz",
-    phone: "+255 754 000 111",
-  },
-};
+const getDescription = (client: RecruiterClient) =>
+  typeof client.description === "string"
+    ? client.description
+    : client.description?.text;
+
+const getLocation = (client: RecruiterClient) =>
+  [
+    client.sub_location ?? client.address?.sub_location,
+    client.region?.name ?? client.address?.region?.name,
+    client.country?.name,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+const InfoRow = ({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value?: ReactNode;
+}) => (
+  <div className="flex items-start gap-3">
+    <span className="mt-0.5 text-muted-foreground">{icon}</span>
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-sm break-word">{value || "—"}</p>
+    </div>
+  </div>
+);
 
 const ClientDetails = () => {
+  const { clientId } = useParams();
+  const { data: client, isLoading, isError } = useClient(Number(clientId));
+
+  if (isLoading) {
+    return (
+      <div className="flex h-80 items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (isError || !client) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Building2 />
+          </EmptyMedia>
+          <EmptyTitle>Client not found</EmptyTitle>
+          <EmptyDescription>
+            This client may have been deleted or you don&apos;t have access to
+            it.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button asChild variant="outline">
+            <Link to="/app/clients">Back to clients</Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
+    );
+  }
+
+  const companyName = client.name ?? client.client_name ?? "";
+  const description = getDescription(client);
+  const location = getLocation(client);
+  const website = client.website ?? client.address?.website;
+  const locationNotes = client.location_notes ?? client.address?.location_notes;
+  const extraCommunication =
+    client.extra_communication ?? client.address?.extra_communication;
+  const contactName = [client.first_name, client.middle_name, client.last_name]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div className="space-y-6">
+      <div>
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/app/clients">
+            <ArrowLeftIcon /> Clients
+          </Link>
+        </Button>
+      </div>
+
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted">
-            <Building2 className="h-8 w-8" />
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted">
+            {client.logo ? (
+              <img
+                src={`${BASE_URL}/${client.logo}`}
+                alt={`${companyName} logo`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Building2 size={32} />
+            )}
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold">{client.companyName}</h1>
-
-            <p className="text-muted-foreground">{client.industry}</p>
+            <h1 className="text-2xl font-bold">{companyName}</h1>
+            {client.industry?.name && (
+              <p className="text-muted-foreground">{client.industry.name}</p>
+            )}
           </div>
         </div>
 
-        <Badge className="w-fit">{client.status}</Badge>
+        <div className="flex items-center gap-3">
+          {client.is_verified !== undefined && (
+            <Badge variant={client.is_verified ? "default" : "secondary"}>
+              {client.is_verified ? "Verified" : "Unverified"}
+            </Badge>
+          )}
+
+          <UpdateClient clientId={client.clientId} withLabel />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -54,116 +160,151 @@ const ClientDetails = () => {
               <CardTitle>Company Profile</CardTitle>
             </CardHeader>
 
-            <CardContent className="space-y-4">
-              <p className="text-sm leading-7 text-muted-foreground">
-                {client.description}
-              </p>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="flex items-center gap-3">
-                  <Globe className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">{client.website}</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">{client.phone}</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">{client.email}</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">{client.location}</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Users className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">{client.employees} Employees</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Building2 className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">Founded {client.foundedYear}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent Job Activity</CardTitle>
-            </CardHeader>
-
             <CardContent>
-              <div className="space-y-4">
-                <div className="rounded-lg border p-4">
-                  <h3 className="font-medium">Senior Frontend Developer</h3>
-
-                  <p className="text-sm text-muted-foreground">
-                    Posted 3 days ago
+              <div className="space-y-6">
+                {description && (
+                  <p className="text-sm leading-7 whitespace-pre-line text-muted-foreground">
+                    {description}
                   </p>
-                </div>
+                )}
 
-                <div className="rounded-lg border p-4">
-                  <h3 className="font-medium">UI/UX Designer</h3>
-
-                  <p className="text-sm text-muted-foreground">
-                    Posted 1 week ago
-                  </p>
-                </div>
-
-                <div className="rounded-lg border p-4">
-                  <h3 className="font-medium">DevOps Engineer</h3>
-
-                  <p className="text-sm text-muted-foreground">
-                    Posted 2 weeks ago
-                  </p>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <InfoRow
+                    icon={<Globe size={16} />}
+                    label="Website"
+                    value={website}
+                  />
+                  <InfoRow
+                    icon={<MapPin size={16} />}
+                    label="Location"
+                    value={location}
+                  />
+                  <InfoRow
+                    icon={<Users size={16} />}
+                    label="Company Size"
+                    value={client.company_size?.name}
+                  />
+                  <InfoRow
+                    icon={<CalendarDays size={16} />}
+                    label="Founded"
+                    value={formatDate(client.founded_year, "YYYY")}
+                  />
+                  <InfoRow
+                    icon={<BriefcaseBusiness size={16} />}
+                    label="Business Type"
+                    value={client.business}
+                  />
+                  <InfoRow
+                    icon={<Building2 size={16} />}
+                    label="Company Type"
+                    value={
+                      client.company_type?.type_name ??
+                      client.company_type?.name
+                    }
+                  />
+                  <InfoRow
+                    icon={<FileText size={16} />}
+                    label="TIN Number"
+                    value={client.tin}
+                  />
+                  <InfoRow
+                    icon={<Phone size={16} />}
+                    label="Phone 2 / Fax"
+                    value={client.fax}
+                  />
                 </div>
               </div>
             </CardContent>
           </Card>
+
+          {(locationNotes || extraCommunication || client.additional_info) && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Additional Details</CardTitle>
+              </CardHeader>
+
+              <CardContent>
+                <div className="space-y-4">
+                  {locationNotes && (
+                    <InfoRow
+                      icon={<MapPin size={16} />}
+                      label="Location Notes"
+                      value={locationNotes}
+                    />
+                  )}
+                  {extraCommunication && (
+                    <InfoRow
+                      icon={<Mail size={16} />}
+                      label="Extra Communication"
+                      value={extraCommunication}
+                    />
+                  )}
+                  {client.additional_info && (
+                    <InfoRow
+                      icon={<FileText size={16} />}
+                      label="Additional Information"
+                      value={client.additional_info}
+                    />
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <ClientJobs clientId={Number(clientId)} />
         </div>
 
         <div className="space-y-6">
           <Card>
             <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+            </CardHeader>
+
+            <CardContent>
+              <div className="space-y-4">
+                <Button asChild className="w-full">
+                  <Link to={`/app/clients/${clientId}/jobs/create`}>
+                    Create Job For Client
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
               <CardTitle>Primary Contact</CardTitle>
             </CardHeader>
 
-            <CardContent className="space-y-4">
-              <div>
-                <h3 className="font-semibold">{client.contactPerson.name}</h3>
+            <CardContent>
+              <div className="space-y-4">
+                <h3 className="font-semibold">{contactName || "—"}</h3>
 
-                <p className="text-sm text-muted-foreground">
-                  {client.contactPerson.role}
-                </p>
+                <InfoRow
+                  icon={<Mail size={16} />}
+                  label="Email"
+                  value={
+                    client.email && (
+                      <a href={`mailto:${client.email}`}>{client.email}</a>
+                    )
+                  }
+                />
+                <InfoRow
+                  icon={<Phone size={16} />}
+                  label="Phone"
+                  value={
+                    client.phone && (
+                      <a href={`tel:${client.phone}`}>{client.phone}</a>
+                    )
+                  }
+                />
+
+                {client.created_at && (
+                  <p className="text-xs text-muted-foreground">
+                    Added {formatDate(client.created_at)}
+                  </p>
+                )}
               </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">{client.contactPerson.email}</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-muted-foreground" />
-
-                  <span className="text-sm">{client.contactPerson.phone}</span>
-                </div>
-              </div>
-
-              <Button className="w-full">Create Job For Client</Button>
             </CardContent>
           </Card>
         </div>

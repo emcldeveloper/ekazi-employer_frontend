@@ -46,7 +46,7 @@ const StaffForm = ({ staff, onLoadingChange }: UserFormProps) => {
     onLoadingChange?.(isPending);
   }, [isPending, onLoadingChange]);
 
-  const { data: permissionsData } = usePermissions();
+  const { data: permissionsData } = usePermissions({ guard_name: "new" });
   const permissions = permissionsData?.data ?? [];
 
   const selectedPermissions = watch("user_permissions") ?? [];

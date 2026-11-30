@@ -6,8 +6,7 @@ export const useSendMessage = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: SendMessagePayload) =>
-      sendThreadMessage(payload.thread_id, payload),
+    mutationFn: (payload: SendMessagePayload) => sendThreadMessage(payload),
     onSuccess: (_data, payload) => {
       queryClient.invalidateQueries({
         queryKey: ["correspondence-messages", payload.thread_id],

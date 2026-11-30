@@ -11,6 +11,8 @@ import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPassword from "./pages/auth/ResetPassword";
 
 import ProtectedRoutes from "./routes/ProtectedRoutes";
+import RoleRoute from "./routes/RoleRoute";
+import { PERMISSIONS, ROLES } from "./constants/role-permissions";
 import AppLayout from "./layout/AppLayout";
 import Dashboard from "./pages/app/dashboard/Dashboard";
 import JobsPage from "./pages/app/jobs/JobsPage";
@@ -118,6 +120,7 @@ const App = () => {
                       element={<PreviewJobs />}
                     />
                     <Route path="jobs/create" element={<CreateJob />} />
+                    <Route path="jobs/:id/setup" element={<CreateJob />} />
                     <Route path="jobs/:id" element={<JobDetails />} />
                     <Route
                       path="jobs/:id/applications"
@@ -133,8 +136,28 @@ const App = () => {
                     />
                     <Route path="job-seekers" element={<JobseekersPage />} />
                     <Route path="applicants" element={<ApplicantsPage />} />
-                    <Route path="clients" element={<ClientsPage />} />
-                    <Route path="clients/:id" element={<ClientDetails />} />
+                    <Route
+                      element={
+                        <RoleRoute
+                          roles={[ROLES.RECRUITER]}
+                          permission={PERMISSIONS.VIEW_CLIENT}
+                        />
+                      }
+                    >
+                      <Route path="clients" element={<ClientsPage />} />
+                      <Route
+                        path="clients/:clientId"
+                        element={<ClientDetails />}
+                      />
+                      <Route
+                        path="clients/:clientId/jobs/create"
+                        element={<CreateJob />}
+                      />
+                      <Route
+                        path="clients/:clientId/jobs/:id/setup"
+                        element={<CreateJob />}
+                      />
+                    </Route>
                     <Route path="tasks" element={<TasksPage />} />
                     <Route path="staff" element={<StaffPage />} />
                     <Route path="forms" element={<FormsPage />} />

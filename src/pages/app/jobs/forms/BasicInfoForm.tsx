@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { SearchSelect, SearchCreatableSelect } from "@/components/search-select";
+import {
+  SearchSelect,
+  SearchCreatableSelect,
+} from "@/components/search-select";
 import { toast } from "sonner";
 
 import {
@@ -33,19 +36,30 @@ import { usePositionLevels } from "@/hooks/universals/usePositionLevels";
 import { usePositions } from "@/hooks/universals/usePositions";
 import type { Job } from "@/@types/job";
 import type { JobCreateForm } from "@/@types/job-forms";
+import { useProfile } from "@/hooks/profile";
 
 interface BasicInfoFormProps {
   job?: Job;
+  /** Set when a recruiter creates the job on behalf of one of their clients. */
+  clientId?: number | null;
   onSuccess?: (id: number) => void;
   onLoadingChange?: (loading: boolean) => void;
 }
 
 const BasicInfoForm = ({
   job,
+  clientId,
   onSuccess: closeModal,
   onLoadingChange,
 }: BasicInfoFormProps) => {
   const jobId = job?.id;
+
+  const { data: profile } = useProfile();
+  const profileId: number | undefined = profile?.data?.id;
+
+  // Owner of a new job: the client when creating for one, otherwise the
+  // logged-in company. Existing jobs keep their owner (see onSubmit).
+  const newJobClientId = clientId ?? profileId;
 
   const [positionSearch, setPositionSearch] = useState("");
   const [industrySearch, setIndustrySearch] = useState("");
@@ -192,6 +206,8 @@ const BasicInfoForm = ({
 
   const onSubmit = async (data: JobCreateForm) => {
     if (jobId) {
+      // Never send client_id on update: re-saving this step must not move a
+      // client's job to the recruiter (or the other way round).
       await updateJob(
         {
           id: jobId,
@@ -206,7 +222,12 @@ const BasicInfoForm = ({
         },
       );
     } else {
-      createJob(data, {
+      if (!newJobClientId) {
+        toast.error("Your profile is still loading. Please try again.");
+        return;
+      }
+
+      createJob({ ...data, client_id: newJobClientId }, {
         onSuccess: (res) => {
           const jobId = res.data.id;
           toast.success(res?.message || "Job created succesfully");

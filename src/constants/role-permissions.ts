@@ -65,3 +65,8 @@ export const PERMISSIONS = {
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
+
+export const ROLES = {
+  EMPLOYER: 5,
+  RECRUITER: 9,
+} as const;

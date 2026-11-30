@@ -62,7 +62,7 @@ const CreateStaff = () => {
             </Button>
           </SheetTrigger>
 
-          <SheetContent className="sm:max-w-2xl!">
+          <SheetContent className="sm:max-w-3xl!">
             <SheetHeader>
               <SheetTitle>Add Staff</SheetTitle>
             </SheetHeader>

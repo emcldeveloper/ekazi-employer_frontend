@@ -43,7 +43,14 @@ export const useRolePermissions = () => {
     );
   };
 
+  const roleId = user?.role_id;
+
+  const hasRole = (...roleIds: number[]) =>
+    roleId !== undefined && roleIds.includes(roleId);
+
   return {
+    roleId,
+    hasRole,
     permissions,
     hasPermission,
     hasAnyPermission,
