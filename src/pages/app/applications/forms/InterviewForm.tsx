@@ -1,5 +1,4 @@
-import SearchSelect from "react-select";
-import CreatableSelect from "react-select/creatable";
+import { SearchSelect, SearchCreatableSelect } from "@/components/search-select";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -316,7 +315,7 @@ const InterviewForm = ({
             control={control}
             defaultValue={[]}
             render={({ field }) => (
-              <CreatableSelect
+              <SearchCreatableSelect
                 isMulti
                 placeholder="Type an email and press Enter..."
                 options={[]}

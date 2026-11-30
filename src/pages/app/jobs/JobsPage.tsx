@@ -78,13 +78,17 @@ const JobsPage = () => {
 
   return (
     <div className="space-y-4">
-      <div className="sm:w-1/2">
-        <h2 className="text-2xl font-bold">Job Management</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Manage, and monitor job postings, track applications, and oversee the
-          hiring process across your organization.
-        </p>
-      </div>
+      <header className="flex justify-between">
+        <div className="sm:w-1/2">
+          <h2 className="text-2xl font-bold">Job Management</h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            Create and manage jobs, track applications.
+          </p>
+        </div>
+
+        {/* create job */}
+        {hasPermission(PERMISSIONS.POST_JOB) && <CreateJob />}
+      </header>
 
       {/* stats */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-5">
@@ -176,7 +180,7 @@ const JobsPage = () => {
             <div className="flex flex-col gap-4 md:flex-row">
               {/* preview jobs on ekazi */}
               <Button
-                variant="secondary"
+                variant="outline"
                 onClick={() => {
                   navigate("/app/jobs/preview-on-ekazi");
                 }}
@@ -204,9 +208,6 @@ const JobsPage = () => {
                   </SelectGroup>
                 </SelectContent>
               </Select>
-
-              {/* create job */}
-              {hasPermission(PERMISSIONS.POST_JOB) && <CreateJob />}
             </div>
           </div>
 
@@ -264,7 +265,11 @@ const JobsPage = () => {
                       {job.total_applicants}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="link" onClick={() => handleView(job.id)}>
+                      <Button
+                        variant="link"
+                        size="sm"
+                        onClick={() => handleView(job.id)}
+                      >
                         View
                       </Button>
                     </TableCell>

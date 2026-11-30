@@ -1,43 +1,43 @@
-"use client";
-
 import * as React from "react";
-import { Link, useLocation } from "react-router-dom";
 
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarHeader,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  SidebarRail,
 } from "@/components/ui/sidebar";
-
 import {
-  LayoutDashboard,
-  Briefcase,
-  ChevronDown,
-  Users,
-  LayoutList,
-  SquareUser,
-  WalletCardsIcon,
   type LucideIcon,
+  LayoutDashboard,
+  SquareUser,
+  Briefcase,
   UserSearchIcon,
   UserCheckIcon,
-  SettingsIcon,
+  LayoutList,
+  Users,
   Settings2,
+  WalletCardsIcon,
+  SettingsIcon,
+  ChevronDown,
+  Bell,
+  MessageCircle,
 } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { BASE_URL } from "@/config/config";
+import { useProfile } from "@/hooks/profile";
+import { PERMISSIONS } from "@/constants/role-permissions";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
 import { isRouteActive } from "@/utils/helpers";
 import { NavUser } from "@/components/nav-user";
-import { useProfile } from "@/hooks/profile";
-import { BASE_URL } from "@/config/config";
-import { useRolePermissions } from "@/hooks/useRolePermissions";
-import { PERMISSIONS } from "@/constants/role-permissions";
 
 type NavItem = {
   title: string;
@@ -82,6 +82,12 @@ const navItems: NavItem[] = [
     icon: UserCheckIcon,
     permission: PERMISSIONS.VIEW_APPLICANTS,
   },
+  {
+    title: "Correspondences",
+    url: "/app/correspondences",
+    icon: MessageCircle,
+    permission: PERMISSIONS.VIEW_SETTINGS,
+  },
   // {
   //   title: "Clients",
   //   url: "/clients",
@@ -111,6 +117,13 @@ const navItems: NavItem[] = [
     url: "/app/subscription",
     icon: WalletCardsIcon,
     permission: PERMISSIONS.VIEW_SUBSCRIPTION,
+  },
+
+  {
+    title: "Notifications",
+    url: "/app/notifications",
+    icon: Bell,
+    permission: PERMISSIONS.VIEW_SETTINGS,
   },
   {
     title: "Settings",
@@ -147,7 +160,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   return (
-    <Sidebar collapsible="icon" variant="inset" {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -173,7 +186,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
@@ -252,10 +264,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-
       <SidebarFooter>
         <NavUser />
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   );
 }

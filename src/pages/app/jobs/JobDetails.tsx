@@ -27,7 +27,7 @@ const JobDetails = () => {
 
   return (
     <div>
-      <Button variant="link" onClick={() => navigate(-1)} className="mb-2">
+      <Button variant="secondary" onClick={() => navigate(-1)} className="mb-2">
         <ArrowLeft /> Back
       </Button>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
@@ -81,7 +81,7 @@ const JobDetails = () => {
         </div>
 
         <div className="md:col-span-1 ">
-          <div className="sticky top-4 space-y-4">
+          <div className="sticky top-20 space-y-4">
             <JobActions job={job} />
           </div>
         </div>

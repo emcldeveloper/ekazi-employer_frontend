@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Settings2Icon } from "lucide-react";
-import SearchSelect from "react-select";
+import { SearchSelect } from "@/components/search-select";
 import { useForm, Controller } from "react-hook-form";
 
 import {

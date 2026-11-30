@@ -1,4 +1,4 @@
-import SearchSelect from "react-select";
+import { SearchSelect } from "@/components/search-select";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 

@@ -140,9 +140,8 @@ const EducationDetails = ({ job }: EducationDetailsProps) => {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Education Level</TableHead>
             <TableHead>Programme Name</TableHead>
-            <TableHead>Specialized/Major</TableHead>
+            <TableHead>Specialized In</TableHead>
 
             {hasPermission(PERMISSIONS.EDIT_JOB) && (
               <TableHead>Actions</TableHead>
@@ -154,58 +153,67 @@ const EducationDetails = ({ job }: EducationDetailsProps) => {
           {job?.education?.length > 0 ? (
             job?.education.map((item: Education) => (
               <TableRow key={item?.id}>
-                <TableCell>{item?.education_level?.name}</TableCell>
-                <TableCell>{item?.course?.name}</TableCell>
+                <TableCell>
+                  <div className="flex max-w-xs flex-col">
+                    <span className="truncate" title={item?.course?.name}>
+                      {item?.course?.name}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {item?.education_level?.name}
+                    </span>
+                  </div>
+                </TableCell>
                 <TableCell>{item?.major?.name}</TableCell>
                 {hasPermission(PERMISSIONS.EDIT_JOB) && (
-                  <TableCell className="flex items-center gap-2">
-                    <PencilIcon
-                      size={16}
-                      onClick={() => setEditingEducation(item)}
-                      className="text-orange-500 cursor-pointer"
-                    />
-
-                    <AlertDialog>
-                      <AlertDialogTrigger>
-                        <Button variant="destructive" size="icon-sm">
-                          <Trash2Icon />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent size="sm">
-                        <AlertDialogHeader>
-                          <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <PencilIcon
+                        size={16}
+                        onClick={() => setEditingEducation(item)}
+                        className="text-orange-500 cursor-pointer"
+                      />
+  
+                      <AlertDialog>
+                        <AlertDialogTrigger>
+                          <Button variant="destructive" size="icon-sm">
                             <Trash2Icon />
-                          </AlertDialogMedia>
-                          <AlertDialogTitle>Delete education?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete this education from the
-                            job.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel variant="outline">
-                            Cancel
-                          </AlertDialogCancel>
-                          <AlertDialogAction
-                            variant="destructive"
-                            onClick={() => handleDelete(item.id)}
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent size="sm">
+                          <AlertDialogHeader>
+                            <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
+                              <Trash2Icon />
+                            </AlertDialogMedia>
+                            <AlertDialogTitle>Delete education?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will permanently delete this education from the
+                              job.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel variant="outline">
+                              Cancel
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                              variant="destructive"
+                              onClick={() => handleDelete(item.id)}
+                            >
+                              Delete
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
                   </TableCell>
                 )}
               </TableRow>
             ))
           ) : (
             <TableRow>
-              <TableCell
-                colSpan={4}
-                className="text-center py-6 text-muted-foreground"
-              >
-                No data available
+              <TableCell colSpan={hasPermission(PERMISSIONS.EDIT_JOB) ? 3 : 2}>
+                <p className="py-6 text-center text-muted-foreground">
+                  No data available
+                </p>
               </TableCell>
             </TableRow>
           )}
@@ -228,6 +236,7 @@ const EducationDetails = ({ job }: EducationDetailsProps) => {
           <div className="-mx-4 max-h-[70vh] overflow-y-visible px-4">
             {editingEducation && (
               <EducationForm
+                key={editingEducation.id}
                 jobId={jobId}
                 education={editingEducation}
                 onSuccess={() => setEditingEducation(null)}

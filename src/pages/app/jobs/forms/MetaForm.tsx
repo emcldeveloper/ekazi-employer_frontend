@@ -1,6 +1,6 @@
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import SearchSelect from "react-select";
+import { SearchSelect } from "@/components/search-select";
 
 import { Field, FieldGroup } from "@/components/ui/field";
 
@@ -27,9 +27,13 @@ const MetaForm = ({
   onLoadingChange,
 }: MetaFormProps) => {
   const jobId = job?.id ?? createdJobId;
-  const keyword_id = job?.meta_keywords?.[0]?.keyword?.id;
+  const currentKeyword = job?.meta_keywords?.[0]?.keyword;
+  const keyword_id = currentKeyword?.id;
 
   const [keywordSearch, setKeywordSearch] = useState("");
+  const [selectedKeyword, setSelectedKeyword] = useState<OptionType | null>(
+    null,
+  );
 
   const { control, reset, handleSubmit } = useForm<JobMetaForm>();
 
@@ -55,6 +59,13 @@ const MetaForm = ({
       });
     }
   }, [keyword_id, reset]);
+
+  // The saved keyword may not be in the paginated/searched options list
+  const fallbackKeyword: OptionType | null =
+    selectedKeyword ??
+    (currentKeyword
+      ? { value: currentKeyword.id, label: currentKeyword.name }
+      : null);
 
   const onSubmit = (data: JobMetaForm) => {
     if (!jobId) {
@@ -88,10 +99,18 @@ const MetaForm = ({
                 {...field}
                 isClearable
                 options={keywordOptions}
-                value={keywordOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value ?? null)}
+                value={
+                  keywordOptions.find(
+                    (option: OptionType) => option.value === field.value,
+                  ) ??
+                  (fallbackKeyword?.value === field.value
+                    ? fallbackKeyword
+                    : null)
+                }
+                onChange={(option) => {
+                  setSelectedKeyword(option ?? null);
+                  field.onChange(option?.value ?? null);
+                }}
                 onInputChange={setKeywordSearch}
               />
             )}

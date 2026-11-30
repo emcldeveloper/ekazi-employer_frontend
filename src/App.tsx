@@ -6,11 +6,6 @@ import { TooltipProvider } from "./components/ui/tooltip";
 import { ThemeProvider } from "./components/theme-provider";
 import ScrollToTop from "./components/scroll-top";
 
-import LandingPage from "./pages/landing/LandingPage";
-import ContactPage from "./pages/landing/ContactPage";
-import AboutPage from "./pages/landing/AboutPage";
-import PricingPage from "./pages/landing/PricingPage";
-
 import VerifyPage from "./pages/auth/VerifyPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPassword from "./pages/auth/ResetPassword";
@@ -72,13 +67,14 @@ import ExperienceLevels from "./pages/admin/universals/experience-levels/Experie
 import SalaryRanges from "./pages/admin/universals/salary-ranges/SalaryRanges";
 import EmployerDetails from "./pages/admin/employers/components/EmployerDetails";
 
-import RequestDemoPage from "./pages/landing/RequestDemoPage";
 import NotVerifiedPage from "./pages/auth/NotVerifiedPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import Permissions from "./pages/admin/universals/permissions/Permissions";
 import PreviewJobs from "./pages/app/jobs/preview-ekazi/PreviewJobs";
 import FormsPage from "./pages/app/forms/FormsPage";
+import NotificationsPage from "./pages/app/notifications/NotificationsPage";
+import MessagesPage from "./pages/app/messages/MessagesPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -99,13 +95,7 @@ const App = () => {
             <ScrollToTop />
 
             <Routes>
-              {/* Landing Page */}
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/home" element={<Navigate to="/" replace />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/pricing" element={<PricingPage />} />
-              <Route path="/contact" element={<ContactPage />} />
-              <Route path="/request-demo" element={<RequestDemoPage />} />
+              <Route path="/" element={<Navigate to="/login" replace />} />
 
               {/* Auth */}
               <Route path="/register" element={<RegisterPage />} />
@@ -150,6 +140,11 @@ const App = () => {
                     <Route path="forms" element={<FormsPage />} />
                     <Route path="subscription" element={<SubscriptionPage />} />
                     <Route path="reports" element={<Dashboard />} />
+                    <Route path="correspondences" element={<MessagesPage />} />
+                    <Route
+                      path="notifications"
+                      element={<NotificationsPage />}
+                    />
                     <Route path="settings" element={<SettingsPage />} />
                   </Route>
                 </Route>

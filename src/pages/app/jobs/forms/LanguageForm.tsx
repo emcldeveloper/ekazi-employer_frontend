@@ -1,5 +1,5 @@
 import { Controller, useForm } from "react-hook-form";
-import SearchSelect from "react-select";
+import { SearchSelect } from "@/components/search-select";
 import { toast } from "sonner";
 
 import type { Language } from "@/@types/language";

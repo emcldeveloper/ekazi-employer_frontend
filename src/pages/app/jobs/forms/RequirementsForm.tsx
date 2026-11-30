@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import SearchSelect from "react-select";
-import CreatableSelect from "react-select/creatable";
+import { SearchSelect, SearchCreatableSelect } from "@/components/search-select";
 
 import {
   Field,
@@ -311,7 +310,7 @@ const RequirementsForm = ({
                 required: "Personality is required",
               }}
               render={({ field }) => (
-                <CreatableSelect
+                <SearchCreatableSelect
                   {...field}
                   options={personalityOptions}
                   value={field.value}
@@ -336,7 +335,7 @@ const RequirementsForm = ({
                 required: "Knowledge is required",
               }}
               render={({ field }) => (
-                <CreatableSelect
+                <SearchCreatableSelect
                   {...field}
                   options={skillOptions}
                   value={field.value}
@@ -361,7 +360,7 @@ const RequirementsForm = ({
                 required: "Software is required",
               }}
               render={({ field }) => (
-                <CreatableSelect
+                <SearchCreatableSelect
                   {...field}
                   options={softwareOptions}
                   value={field.value}
@@ -386,7 +385,7 @@ const RequirementsForm = ({
                 required: "Proficiency is required",
               }}
               render={({ field }) => (
-                <CreatableSelect
+                <SearchCreatableSelect
                   {...field}
                   options={proficiencyOptions}
                   value={field.value}
@@ -411,7 +410,7 @@ const RequirementsForm = ({
                 required: "Tool is required",
               }}
               render={({ field }) => (
-                <CreatableSelect
+                <SearchCreatableSelect
                   {...field}
                   options={toolOptions}
                   value={field.value}

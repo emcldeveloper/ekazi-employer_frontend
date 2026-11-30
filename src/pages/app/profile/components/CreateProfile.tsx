@@ -8,7 +8,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
-import SearchSelect from "react-select";
+import { SearchSelect } from "@/components/search-select";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +46,7 @@ import { useCreateProfile, useProfile } from "@/hooks/profile";
 import { toast } from "sonner";
 import type { OptionType } from "@/@types/jobs";
 import RichTextEditor from "@/components/RichTextEditor";
+import { BASE_URL } from "@/config/config";
 
 const CreateProfile = () => {
   const navigate = useNavigate();
@@ -108,7 +109,7 @@ const CreateProfile = () => {
   // preview picture
   useEffect(() => {
     if (attachment?.[0]) {
-      const url = URL.createObjectURL(attachment[0]);
+      const url = URL.createObjectURL(attachment?.[0]);
       setLogoPreview(url);
 
       return () => URL.revokeObjectURL(url);
@@ -213,7 +214,11 @@ const CreateProfile = () => {
                 <div className="flex p-2 h-32 w-32 items-center justify-center rounded-2xl border bg-muted">
                   <img
                     src={
-                      logoPreview || profile?.logo || "/images/default-img.jpeg"
+                      logoPreview
+                        ? `${BASE_URL}/${logoPreview}`
+                        : profile?.logo
+                          ? `${BASE_URL}/${profile?.logo}`
+                          : "/images/default-img.jpeg"
                     }
                     alt="Company Logo"
                     className="w-full object-cover"
@@ -298,9 +303,6 @@ const CreateProfile = () => {
                     render={({ field }) => (
                       <SearchSelect
                         menuPortalTarget={document.body}
-                        styles={{
-                          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                        }}
                         {...field}
                         isClearable
                         options={industryOptions}
@@ -330,9 +332,6 @@ const CreateProfile = () => {
                     render={({ field }) => (
                       <SearchSelect
                         menuPortalTarget={document.body}
-                        styles={{
-                          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                        }}
                         {...field}
                         isClearable
                         options={sizeOptions}
@@ -418,9 +417,6 @@ const CreateProfile = () => {
                   render={({ field }) => (
                     <SearchSelect
                       menuPortalTarget={document.body}
-                      styles={{
-                        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                      }}
                       {...field}
                       isClearable
                       options={countryOptions}
@@ -451,9 +447,6 @@ const CreateProfile = () => {
                   render={({ field }) => (
                     <SearchSelect
                       menuPortalTarget={document.body}
-                      styles={{
-                        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-                      }}
                       {...field}
                       isClearable
                       options={filteredRegions}

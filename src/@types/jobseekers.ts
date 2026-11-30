@@ -17,6 +17,8 @@ export interface JobseekerFilters {
 
 export type Jobseeker = {
   id: number;
+  /** Account id used for correspondence, when the API includes it. */
+  user_id?: number;
   picture: string;
   background_picture: string | null;
   first_name: string;

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import SearchSelect from "react-select";
-import CreatableSelect from "react-select/creatable";
+import { SearchSelect, SearchCreatableSelect } from "@/components/search-select";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -37,6 +36,18 @@ const EducationForm = ({
 }: EducationFormProps) => {
   const [courseSearch, setCourseSearch] = useState("");
   const [majorSearch, setMajorSearch] = useState("");
+  // Courses and majors are paginated/searched, so the saved value may not be
+  // in the currently loaded options. Keep the selected option itself.
+  const [selectedCourse, setSelectedCourse] = useState<OptionType | null>(
+    education?.course
+      ? { value: education.course.id, label: education.course.name }
+      : null,
+  );
+  const [selectedMajor, setSelectedMajor] = useState<OptionType | null>(
+    education?.major
+      ? { value: education.major.id, label: education.major.name }
+      : null,
+  );
 
   const {
     handleSubmit,
@@ -119,6 +130,8 @@ const EducationForm = ({
         onSuccess: (res) => {
           toast.success(res.message);
           reset();
+          setSelectedCourse(null);
+          setSelectedMajor(null);
           closeModal?.();
         },
         onError: () => {
@@ -167,12 +180,13 @@ const EducationForm = ({
               required: "Course/Programme is required",
             }}
             render={({ field }) => (
-              <CreatableSelect
+              <SearchCreatableSelect
                 options={courseOptions}
-                value={courseOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value)}
+                value={selectedCourse}
+                onChange={(option) => {
+                  setSelectedCourse(option ?? null);
+                  field.onChange(option?.value ?? null);
+                }}
                 onInputChange={setCourseSearch}
                 isClearable
               />
@@ -193,12 +207,13 @@ const EducationForm = ({
               required: "Major is required",
             }}
             render={({ field }) => (
-              <CreatableSelect
+              <SearchCreatableSelect
                 options={majorOptions}
-                value={majorOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value)}
+                value={selectedMajor}
+                onChange={(option) => {
+                  setSelectedMajor(option ?? null);
+                  field.onChange(option?.value ?? null);
+                }}
                 onInputChange={setMajorSearch}
                 isClearable
               />

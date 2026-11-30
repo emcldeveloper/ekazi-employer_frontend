@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import CreatableSelect from "react-select/creatable";
 import { Controller, useForm } from "react-hook-form";
-import SearchSelect from "react-select";
+import { SearchSelect, SearchCreatableSelect } from "@/components/search-select";
 import { toast } from "sonner";
 
 import {
@@ -50,6 +49,18 @@ const BasicInfoForm = ({
 
   const [positionSearch, setPositionSearch] = useState("");
   const [industrySearch, setIndustrySearch] = useState("");
+  // Positions are paginated/searched, so the selected one may not be in the
+  // fetched options. Keep it around so the select can still display it.
+  const [selectedPosition, setSelectedPosition] = useState<OptionType | null>(
+    null,
+  );
+  // Same for category and industry, which share the searched industries list.
+  const [selectedCategory, setSelectedCategory] = useState<OptionType | null>(
+    null,
+  );
+  const [selectedIndustry, setSelectedIndustry] = useState<OptionType | null>(
+    null,
+  );
 
   const {
     register,
@@ -127,6 +138,24 @@ const BasicInfoForm = ({
   // PRE FILL DATA FOR EDITING
   useEffect(() => {
     if (job) {
+      setSelectedPosition(
+        job.position
+          ? {
+              value: job.position.id,
+              label: job.position.name ?? job.position.position_name,
+            }
+          : null,
+      );
+      setSelectedCategory(
+        job.category
+          ? { value: job.category.id, label: job.category.name }
+          : null,
+      );
+      setSelectedIndustry(
+        job.industry
+          ? { value: job.industry.id, label: job.industry.name }
+          : null,
+      );
       reset({
         position_id: job?.position?.id,
         type_id: job?.job_type?.id,
@@ -201,12 +230,20 @@ const BasicInfoForm = ({
             rules={{ required: "Title is required" }}
             control={control}
             render={({ field }) => (
-              <CreatableSelect
+              <SearchCreatableSelect
                 options={positionOptions}
-                value={positionOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value)}
+                value={
+                  positionOptions.find(
+                    (option: OptionType) => option.value === field.value,
+                  ) ??
+                  (selectedPosition?.value === field.value
+                    ? selectedPosition
+                    : null)
+                }
+                onChange={(option) => {
+                  setSelectedPosition(option ?? null);
+                  field.onChange(option?.value ?? null);
+                }}
                 onInputChange={setPositionSearch}
                 isClearable
               />
@@ -303,10 +340,18 @@ const BasicInfoForm = ({
                 {...field}
                 isClearable
                 options={industryOptions}
-                value={industryOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value ?? null)}
+                value={
+                  industryOptions.find(
+                    (option: OptionType) => option.value === field.value,
+                  ) ??
+                  (selectedCategory?.value === field.value
+                    ? selectedCategory
+                    : null)
+                }
+                onChange={(option) => {
+                  setSelectedCategory(option ?? null);
+                  field.onChange(option?.value ?? null);
+                }}
                 onInputChange={setIndustrySearch}
               />
             )}
@@ -330,10 +375,18 @@ const BasicInfoForm = ({
                 {...field}
                 isClearable
                 options={industryOptions}
-                value={industryOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value ?? null)}
+                value={
+                  industryOptions.find(
+                    (option: OptionType) => option.value === field.value,
+                  ) ??
+                  (selectedIndustry?.value === field.value
+                    ? selectedIndustry
+                    : null)
+                }
+                onChange={(option) => {
+                  setSelectedIndustry(option ?? null);
+                  field.onChange(option?.value ?? null);
+                }}
                 onInputChange={setIndustrySearch}
               />
             )}
