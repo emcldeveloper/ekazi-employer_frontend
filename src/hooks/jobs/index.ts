@@ -1,5 +1,6 @@
 export * from "./useJob";
 export * from "./useJobs";
+export * from "./useJobsBasePath";
 
 export * from "./useCreateJob";
 export * from "./useEditJob";

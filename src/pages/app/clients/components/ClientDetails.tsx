@@ -1,21 +1,18 @@
-import type { ReactNode } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeftIcon,
   BriefcaseBusiness,
   Building2,
-  CalendarDays,
-  FileText,
-  Globe,
-  Mail,
+  Calendar,
+  Factory,
   MapPin,
-  Phone,
-  Users,
+  UsersIcon,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Empty,
   EmptyContent,
@@ -25,13 +22,19 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Spinner } from "@/components/ui/spinner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { useClient } from "@/hooks/clients";
+import { useClient, useClientJobs } from "@/hooks/clients";
+import { useDebounce } from "@/hooks/useDebounce";
 import type { RecruiterClient } from "@/@types/clients";
+import type { Job } from "@/@types/job";
 import { BASE_URL } from "@/config/config";
-import { formatDate } from "@/utils/helpers";
+import { capitalizeText, formatDate } from "@/utils/helpers";
+import ApplicationsPipeline from "@/pages/admin/employers/components/ApplicationsPipeline";
 import UpdateClient from "./UpdateClient";
 import ClientJobs from "./ClientJobs";
+import ClientProfile from "./ClientProfile";
+import ClientApplicants from "./ClientApplicants";
 
 const getDescription = (client: RecruiterClient) =>
   typeof client.description === "string"
@@ -47,27 +50,46 @@ const getLocation = (client: RecruiterClient) =>
     .filter(Boolean)
     .join(", ");
 
-const InfoRow = ({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value?: ReactNode;
-}) => (
-  <div className="flex items-start gap-3">
-    <span className="mt-0.5 text-muted-foreground">{icon}</span>
-    <div className="min-w-0">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm break-word">{value || "—"}</p>
-    </div>
-  </div>
+const StatCard = ({ label, value }: { label: string; value: number }) => (
+  <Card>
+    <CardContent>
+      <h3 className="font-semibold text-muted-foreground">{label}</h3>
+      <p className="text-2xl font-bold">{value}</p>
+    </CardContent>
+  </Card>
 );
 
 const ClientDetails = () => {
   const { clientId } = useParams();
-  const { data: client, isLoading, isError } = useClient(Number(clientId));
+  const id = Number(clientId);
+
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [search, setSearch] = useState("");
+
+  const debouncedSearch = useDebounce(search, 500);
+
+  const { data: client, isLoading, isError } = useClient(id);
+
+  const {
+    data: jobsData,
+    isLoading: isLoadingJobs,
+    isError: isJobsError,
+  } = useClientJobs({
+    clientId: id,
+    page,
+    limit: perPage,
+    search: debouncedSearch,
+  });
+
+  const jobs: Job[] = jobsData?.data ?? [];
+  // Accept both pagination shapes used by this API (flat like /employer/jobs,
+  // or nested like /recruiter/employers).
+  const pagination = jobsData?.pagination;
+  const currentPage = jobsData?.page ?? pagination?.page ?? page;
+  const currentLimit = jobsData?.limit ?? pagination?.limit ?? perPage;
+  const totalPages = jobsData?.totalPages ?? pagination?.total_pages ?? 1;
+  const statistics = jobsData?.stats;
 
   if (isLoading) {
     return (
@@ -100,18 +122,13 @@ const ClientDetails = () => {
   }
 
   const companyName = client.name ?? client.client_name ?? "";
-  const description = getDescription(client);
   const location = getLocation(client);
-  const website = client.website ?? client.address?.website;
-  const locationNotes = client.location_notes ?? client.address?.location_notes;
-  const extraCommunication =
-    client.extra_communication ?? client.address?.extra_communication;
   const contactName = [client.first_name, client.middle_name, client.last_name]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <Button asChild variant="ghost" size="sm">
           <Link to="/app/clients">
@@ -120,195 +137,145 @@ const ClientDetails = () => {
         </Button>
       </div>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-muted">
-            {client.logo ? (
-              <img
-                src={`${BASE_URL}/${client.logo}`}
-                alt={`${companyName} logo`}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <Building2 size={32} />
-            )}
-          </div>
-
-          <div>
-            <h1 className="text-2xl font-bold">{companyName}</h1>
-            {client.industry?.name && (
-              <p className="text-muted-foreground">{client.industry.name}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {client.is_verified !== undefined && (
-            <Badge variant={client.is_verified ? "default" : "secondary"}>
-              {client.is_verified ? "Verified" : "Unverified"}
-            </Badge>
-          )}
-
-          <UpdateClient clientId={client.clientId} withLabel />
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Company Profile</CardTitle>
-            </CardHeader>
-
-            <CardContent>
-              <div className="space-y-6">
-                {description && (
-                  <p className="text-sm leading-7 whitespace-pre-line text-muted-foreground">
-                    {description}
-                  </p>
-                )}
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <InfoRow
-                    icon={<Globe size={16} />}
-                    label="Website"
-                    value={website}
-                  />
-                  <InfoRow
-                    icon={<MapPin size={16} />}
-                    label="Location"
-                    value={location}
-                  />
-                  <InfoRow
-                    icon={<Users size={16} />}
-                    label="Company Size"
-                    value={client.company_size?.name}
-                  />
-                  <InfoRow
-                    icon={<CalendarDays size={16} />}
-                    label="Founded"
-                    value={formatDate(client.founded_year, "YYYY")}
-                  />
-                  <InfoRow
-                    icon={<BriefcaseBusiness size={16} />}
-                    label="Business Type"
-                    value={client.business}
-                  />
-                  <InfoRow
-                    icon={<Building2 size={16} />}
-                    label="Company Type"
-                    value={
-                      client.company_type?.type_name ??
-                      client.company_type?.name
-                    }
-                  />
-                  <InfoRow
-                    icon={<FileText size={16} />}
-                    label="TIN Number"
-                    value={client.tin}
-                  />
-                  <InfoRow
-                    icon={<Phone size={16} />}
-                    label="Phone 2 / Fax"
-                    value={client.fax}
-                  />
-                </div>
+      <Card>
+        <CardContent>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:gap-10">
+              <div className="w-30 shrink-0">
+                <img
+                  src={
+                    client.logo
+                      ? `${BASE_URL}/${client.logo}`
+                      : "/images/default-img.jpeg"
+                  }
+                  alt={companyName || "Company Logo"}
+                  className="w-full"
+                />
               </div>
-            </CardContent>
-          </Card>
 
-          {(locationNotes || extraCommunication || client.additional_info) && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Additional Details</CardTitle>
-              </CardHeader>
-
-              <CardContent>
-                <div className="space-y-4">
-                  {locationNotes && (
-                    <InfoRow
-                      icon={<MapPin size={16} />}
-                      label="Location Notes"
-                      value={locationNotes}
-                    />
-                  )}
-                  {extraCommunication && (
-                    <InfoRow
-                      icon={<Mail size={16} />}
-                      label="Extra Communication"
-                      value={extraCommunication}
-                    />
-                  )}
-                  {client.additional_info && (
-                    <InfoRow
-                      icon={<FileText size={16} />}
-                      label="Additional Information"
-                      value={client.additional_info}
-                    />
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-3xl font-bold">{companyName}</h1>
+                  {client.is_verified !== undefined && (
+                    <Badge variant={client.is_verified ? "default" : "outline"}>
+                      {client.is_verified ? "Verified" : "Unverified"}
+                    </Badge>
                   )}
                 </div>
-              </CardContent>
-            </Card>
-          )}
 
-          <ClientJobs clientId={Number(clientId)} />
-        </div>
+                <div className="flex flex-wrap gap-2">
+                  {client.industry?.name && (
+                    <Badge variant="secondary">
+                      <Factory size={16} />
+                      {client.industry.name}
+                    </Badge>
+                  )}
 
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
+                  {client.company_size?.name && (
+                    <Badge variant="secondary">
+                      <UsersIcon size={16} />
+                      {client.company_size.name}
+                    </Badge>
+                  )}
 
-            <CardContent>
-              <div className="space-y-4">
-                <Button asChild className="w-full">
-                  <Link to={`/app/clients/${clientId}/jobs/create`}>
-                    Create Job For Client
-                  </Link>
-                </Button>
+                  {client.founded_year && (
+                    <Badge variant="secondary">
+                      <Calendar size={16} />
+                      Founded {formatDate(client.founded_year, "YYYY")}
+                    </Badge>
+                  )}
+
+                  {client.business && (
+                    <Badge variant="secondary">
+                      <BriefcaseBusiness size={16} />
+                      {capitalizeText(client.business)}
+                    </Badge>
+                  )}
+
+                  {location && (
+                    <Badge variant="secondary">
+                      <MapPin size={16} />
+                      {location}
+                    </Badge>
+                  )}
+                </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Primary Contact</CardTitle>
-            </CardHeader>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <UpdateClient clientId={id} withLabel />
+              <Button asChild>
+                <Link to={`/app/clients/${clientId}/jobs/create`}>
+                  Create Job For Client
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-            <CardContent>
-              <div className="space-y-4">
-                <h3 className="font-semibold">{contactName || "—"}</h3>
-
-                <InfoRow
-                  icon={<Mail size={16} />}
-                  label="Email"
-                  value={
-                    client.email && (
-                      <a href={`mailto:${client.email}`}>{client.email}</a>
-                    )
-                  }
-                />
-                <InfoRow
-                  icon={<Phone size={16} />}
-                  label="Phone"
-                  value={
-                    client.phone && (
-                      <a href={`tel:${client.phone}`}>{client.phone}</a>
-                    )
-                  }
-                />
-
-                {client.created_at && (
-                  <p className="text-xs text-muted-foreground">
-                    Added {formatDate(client.created_at)}
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      {/* statistics */}
+      <div className="grid auto-rows-min gap-4 md:grid-cols-5">
+        <StatCard
+          label="Total Jobs"
+          value={
+            statistics?.total_jobs ?? pagination?.total ?? jobsData?.total ?? 0
+          }
+        />
+        <StatCard label="Published" value={statistics?.published_jobs ?? 0} />
+        <StatCard
+          label="Unpublished"
+          value={statistics?.unpublished_jobs ?? 0}
+        />
+        <StatCard label="Active" value={statistics?.active_jobs ?? 0} />
+        <StatCard label="Expired" value={statistics?.expired_jobs ?? 0} />
       </div>
+
+      <div className="grid auto-rows-min gap-4 md:grid-cols-2">
+        {/* Applications pipeline */}
+        <ApplicationsPipeline data={client} />
+        <ClientApplicants />
+      </div>
+
+      <Tabs defaultValue="jobs">
+        <TabsList variant="line">
+          <TabsTrigger value="jobs">Jobs</TabsTrigger>
+          <TabsTrigger value="profile">Profile</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="profile">
+          <ClientProfile
+            client={client}
+            description={getDescription(client)}
+            location={location}
+            website={client.website ?? client.address?.website}
+            locationNotes={
+              client.location_notes ?? client.address?.location_notes
+            }
+            extraCommunication={
+              client.extra_communication ?? client.address?.extra_communication
+            }
+            contactName={contactName}
+          />
+        </TabsContent>
+
+        <TabsContent value="jobs">
+          <ClientJobs
+            clientId={id}
+            jobs={jobs}
+            isLoading={isLoadingJobs}
+            isError={isJobsError}
+            search={search}
+            debouncedSearch={debouncedSearch}
+            setSearch={setSearch}
+            page={currentPage}
+            setPage={setPage}
+            perPage={currentLimit}
+            setPerPage={setPerPage}
+            totalPages={totalPages}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

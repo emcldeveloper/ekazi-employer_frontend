@@ -207,7 +207,8 @@ const ClientForm = ({
       return;
     }
 
-    createClient(cleanPayload(data), {
+    // Every client created here is an employer
+    createClient({ ...cleanPayload(data), client_type: "employer" }, {
       onSuccess: (res) => {
         toast.success(res?.message || "Client created successfully");
         reset(defaultValues);
@@ -267,72 +268,74 @@ const ClientForm = ({
         <FieldSet>
           <FieldLegend>Contact Person</FieldLegend>
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="first_name">First Name</FieldLabel>
-              <Input
-                id="first_name"
-                placeholder="Enter first name"
-                {...register("first_name", {
-                  required: "First name is required",
-                })}
-              />
-              {errors.first_name && (
-                <FieldError>{errors.first_name.message}</FieldError>
-              )}
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="first_name">First Name</FieldLabel>
+                <Input
+                  id="first_name"
+                  placeholder="Enter first name"
+                  {...register("first_name", {
+                    required: "First name is required",
+                  })}
+                />
+                {errors.first_name && (
+                  <FieldError>{errors.first_name.message}</FieldError>
+                )}
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="middle_name">Middle Name</FieldLabel>
-              <Input
-                id="middle_name"
-                placeholder="Enter middle name (optional)"
-                {...register("middle_name")}
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="middle_name">Middle Name</FieldLabel>
+                <Input
+                  id="middle_name"
+                  placeholder="Enter middle name (optional)"
+                  {...register("middle_name")}
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="last_name">Last Name</FieldLabel>
-              <Input
-                id="last_name"
-                placeholder="Enter last name"
-                {...register("last_name", {
-                  required: "Last name is required",
-                })}
-              />
-              {errors.last_name && (
-                <FieldError>{errors.last_name.message}</FieldError>
-              )}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="last_name">Last Name</FieldLabel>
+                <Input
+                  id="last_name"
+                  placeholder="Enter last name"
+                  {...register("last_name", {
+                    required: "Last name is required",
+                  })}
+                />
+                {errors.last_name && (
+                  <FieldError>{errors.last_name.message}</FieldError>
+                )}
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                type="email"
-                placeholder="contact@company.com"
-                {...register("email", {
-                  required: "Email is required",
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Enter a valid email address",
-                  },
-                })}
-              />
-              {errors.email && <FieldError>{errors.email.message}</FieldError>}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="contact@company.com"
+                  {...register("email", {
+                    required: "Email is required",
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "Enter a valid email address",
+                    },
+                  })}
+                />
+                {errors.email && <FieldError>{errors.email.message}</FieldError>}
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="phone">Phone</FieldLabel>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="+255 7XX XXX XXX"
-                {...register("phone", {
-                  required: "Phone is required",
-                })}
-              />
-              {errors.phone && <FieldError>{errors.phone.message}</FieldError>}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="phone">Phone</FieldLabel>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="+255 7XX XXX XXX"
+                  {...register("phone", {
+                    required: "Phone is required",
+                  })}
+                />
+                {errors.phone && <FieldError>{errors.phone.message}</FieldError>}
+              </Field>
+            </div>
           </FieldGroup>
         </FieldSet>
 
@@ -342,57 +345,59 @@ const ClientForm = ({
         <FieldSet>
           <FieldLegend>Company</FieldLegend>
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="name">Company Name</FieldLabel>
-              <Input
-                id="name"
-                placeholder="Enter company name"
-                {...register("name", {
-                  required: "Company name is required",
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="name">Company Name</FieldLabel>
+                <Input
+                  id="name"
+                  placeholder="Enter company name"
+                  {...register("name", {
+                    required: "Company name is required",
+                  })}
+                />
+                {errors.name && <FieldError>{errors.name.message}</FieldError>}
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="industry_id">Industry</FieldLabel>
+                {renderSelect("industry_id", industryOptions, {
+                  onInputChange: setIndustrySearch,
                 })}
-              />
-              {errors.name && <FieldError>{errors.name.message}</FieldError>}
-            </Field>
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="industry_id">Industry</FieldLabel>
-              {renderSelect("industry_id", industryOptions, {
-                onInputChange: setIndustrySearch,
-              })}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="type_id">Company Type</FieldLabel>
+                {renderSelect("type_id", typeOptions)}
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="type_id">Company Type</FieldLabel>
-              {renderSelect("type_id", typeOptions)}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="company_size_id">Company Size</FieldLabel>
+                {renderSelect("company_size_id", sizeOptions)}
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="company_size_id">Company Size</FieldLabel>
-              {renderSelect("company_size_id", sizeOptions)}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="founded_year">Founded</FieldLabel>
+                <Input
+                  id="founded_year"
+                  type="date"
+                  {...register("founded_year")}
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="founded_year">Founded</FieldLabel>
-              <Input
-                id="founded_year"
-                type="date"
-                {...register("founded_year")}
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="business">Business Type</FieldLabel>
+                <Input
+                  id="business"
+                  placeholder="Sales, Consultancy etc."
+                  {...register("business")}
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="business">Business Type</FieldLabel>
-              <Input
-                id="business"
-                placeholder="Sales, Consultancy etc."
-                {...register("business")}
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="tin">TIN Number</FieldLabel>
-              <Input id="tin" {...register("tin")} />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="tin">TIN Number</FieldLabel>
+                <Input id="tin" {...register("tin")} />
+              </Field>
+            </div>
 
             <Field>
               <FieldLabel htmlFor="description">About Company</FieldLabel>
@@ -411,22 +416,24 @@ const ClientForm = ({
         <FieldSet>
           <FieldLegend>Location</FieldLegend>
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="country_id">Country</FieldLabel>
-              {renderSelect("country_id", countryOptions)}
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="country_id">Country</FieldLabel>
+                {renderSelect("country_id", countryOptions)}
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="region_id">Region</FieldLabel>
-              {renderSelect("region_id", regionOptions, {
-                disabled: !selectedCountry,
-              })}
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="region_id">Region</FieldLabel>
+                {renderSelect("region_id", regionOptions, {
+                  disabled: !selectedCountry,
+                })}
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="sub_location">Sub Location</FieldLabel>
-              <Input id="sub_location" {...register("sub_location")} />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="sub_location">Sub Location</FieldLabel>
+                <Input id="sub_location" {...register("sub_location")} />
+              </Field>
+            </div>
 
             <Field>
               <FieldLabel htmlFor="location_notes">Location Notes</FieldLabel>
@@ -441,29 +448,31 @@ const ClientForm = ({
         <FieldSet>
           <FieldLegend>Company Contact</FieldLegend>
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="website">Website</FieldLabel>
-              <Input
-                id="website"
-                placeholder="https://company.com"
-                {...register("website")}
-              />
-            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="website">Website</FieldLabel>
+                <Input
+                  id="website"
+                  placeholder="https://company.com"
+                  {...register("website")}
+                />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="fax">Phone 2 / Fax</FieldLabel>
-              <Input id="fax" type="tel" {...register("fax")} />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="fax">Phone 2 / Fax</FieldLabel>
+                <Input id="fax" type="tel" {...register("fax")} />
+              </Field>
 
-            <Field>
-              <FieldLabel htmlFor="extra_communication">
-                Extra Communication
-              </FieldLabel>
-              <Input
-                id="extra_communication"
-                {...register("extra_communication")}
-              />
-            </Field>
+              <Field>
+                <FieldLabel htmlFor="extra_communication">
+                  Extra Communication
+                </FieldLabel>
+                <Input
+                  id="extra_communication"
+                  {...register("extra_communication")}
+                />
+              </Field>
+            </div>
 
             <Field>
               <FieldLabel htmlFor="additional_info">

@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { ApplicationsPipeline } from "./ApplicationsPipeline";
+import ApplicationsPipeline from "./ApplicationsPipeline";
 import Profile from "./Profile";
 import EmployerJobs from "./EmployerJobs";
 import Users from "./Users";
@@ -142,7 +142,7 @@ const EmployerDetails = () => {
       </div>
 
       {/* Applications pipeline */}
-      <ApplicationsPipeline />
+      <ApplicationsPipeline data={employer} />
 
       {/* Activities */}
       <Tabs defaultValue="profile">

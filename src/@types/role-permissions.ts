@@ -40,6 +40,7 @@ export interface AuthUser {
   email: string;
   verified: boolean;
   role_id: number;
+  client_type?: string | null;
 
   role: Role;
   role_permissions: Permission[];

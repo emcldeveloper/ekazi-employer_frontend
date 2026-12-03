@@ -11,6 +11,7 @@ import PublishJob from "./actions/PublishJob";
 import DeleteJob from "./actions/DeleteJob";
 import { useRolePermissions } from "@/hooks/useRolePermissions";
 import { PERMISSIONS } from "@/constants/role-permissions";
+import { useJobsBasePath } from "@/hooks/jobs";
 
 interface JobActionsProps {
   job: Job;
@@ -23,6 +24,7 @@ const JobActions = ({ job }: JobActionsProps) => {
 
   const navigate = useNavigate();
   const { hasPermission } = useRolePermissions();
+  const { jobsBasePath } = useJobsBasePath();
 
   const hasAnyActionPermission =
     hasPermission(PERMISSIONS.PUBLISH_JOB) ||
@@ -33,11 +35,11 @@ const JobActions = ({ job }: JobActionsProps) => {
     hasPermission(PERMISSIONS.DELETE_JOB);
 
   const handleViewApplications = () => {
-    navigate(`/app/jobs/${jobId}/applications/applied`);
+    navigate(`${jobsBasePath}/${jobId}/applications/applied`);
   };
 
   const handlePotentialCandidates = () => {
-    navigate(`/app/jobs/${jobId}/potential-candidates`);
+    navigate(`${jobsBasePath}/${jobId}/potential-candidates`);
   };
 
   return (

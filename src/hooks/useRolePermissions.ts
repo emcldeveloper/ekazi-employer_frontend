@@ -48,9 +48,17 @@ export const useRolePermissions = () => {
   const hasRole = (...roleIds: number[]) =>
     roleId !== undefined && roleIds.includes(roleId);
 
+  // "employer" or "recruiter"
+  const accountType: string | undefined = user?.client_type ?? undefined;
+
+  const hasAccountType = (...accountTypes: string[]) =>
+    accountType !== undefined && accountTypes.includes(accountType);
+
   return {
     roleId,
     hasRole,
+    accountType,
+    hasAccountType,
     permissions,
     hasPermission,
     hasAnyPermission,

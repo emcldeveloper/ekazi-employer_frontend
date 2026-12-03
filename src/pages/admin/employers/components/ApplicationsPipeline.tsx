@@ -12,31 +12,39 @@ import {
 
 export const description = "A bar chart with a label";
 
-const chartData = [
-  { month: "Applied", desktop: 186 },
-  { month: "Shortlisted", desktop: 305 },
-  { month: "Screening", desktop: 237 },
-  { month: "Interview", desktop: 73 },
-  { month: "Selected", desktop: 209 },
-  { month: "Employed", desktop: 214 },
-  { month: "Declined", desktop: 214 },
-];
+export default function ApplicationsPipeline({ data }: { data: any }) {
+  const applied = data?.pipeline?.[0]?.total;
+  const shortlisted = data?.pipeline?.[1]?.total;
+  const screening = data?.pipeline?.[2]?.total;
+  const interview = data?.pipeline?.[3]?.total;
+  const selected = data?.pipeline?.[4]?.total;
+  const employed = data?.pipeline?.[5]?.total;
+  const declined = data?.pipeline?.[6]?.total;
 
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "var(--chart-1)",
-  },
-} satisfies ChartConfig;
+  const chartData = [
+    { month: "Applied", desktop: applied },
+    { month: "Shortlist", desktop: shortlisted },
+    { month: "Screening", desktop: screening },
+    { month: "Interview", desktop: interview },
+    { month: "Selected", desktop: selected },
+    { month: "Employed", desktop: employed },
+    { month: "Declined", desktop: declined },
+  ];
 
-export function ApplicationsPipeline() {
+  const chartConfig = {
+    desktop: {
+      label: "Desktop",
+      color: "var(--chart-1)",
+    },
+  } satisfies ChartConfig;
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Applications Pipeline</CardTitle>
+        <CardTitle>Applications Stages</CardTitle>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className=" h-64">
+        <ChartContainer config={chartConfig}>
           <BarChart
             accessibilityLayer
             data={chartData}
@@ -56,7 +64,7 @@ export function ApplicationsPipeline() {
               cursor={false}
               content={<ChartTooltipContent hideLabel />}
             />
-            <Bar dataKey="desktop" fill="var(--color-desktop)" radius={2}>
+            <Bar dataKey="desktop" fill="var(--color-desktop)" radius={8}>
               <LabelList
                 position="top"
                 offset={12}

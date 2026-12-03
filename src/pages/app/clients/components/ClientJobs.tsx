@@ -1,10 +1,10 @@
-import { useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   InputGroup,
   InputGroupAddon,
@@ -21,63 +21,67 @@ import {
 } from "@/components/ui/table";
 import { DataPagination } from "@/components/data-pagination";
 
-import { useClientJobs } from "@/hooks/clients";
-import { useDebounce } from "@/hooks/useDebounce";
 import type { Job } from "@/@types/job";
 import { capitalizeText, formatDate } from "@/utils/helpers";
 
 type ClientJobsProps = {
   clientId: number;
+  jobs: Job[];
+  isLoading: boolean;
+  isError: boolean;
+
+  search: string;
+  debouncedSearch: string;
+  setSearch: Dispatch<SetStateAction<string>>;
+
+  page: number;
+  setPage: Dispatch<SetStateAction<number>>;
+
+  perPage: number;
+  setPerPage: Dispatch<SetStateAction<number>>;
+
+  totalPages: number;
 };
 
-const ClientJobs = ({ clientId }: ClientJobsProps) => {
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
-  const [search, setSearch] = useState("");
-
-  const debouncedSearch = useDebounce(search, 500);
-
-  const { data: jobsData, isLoading, isError } = useClientJobs({
-    clientId,
-    page,
-    limit: perPage,
-    search: debouncedSearch,
-  });
-
-  const jobs: Job[] = jobsData?.data ?? [];
-  // Accept both pagination shapes used by this API (flat like /employer/jobs,
-  // or nested like /recruiter/employers).
-  const pagination = jobsData?.pagination;
-  const currentPage = jobsData?.page ?? pagination?.page ?? page;
-  const currentLimit = jobsData?.limit ?? pagination?.limit ?? perPage;
-  const totalPages = jobsData?.totalPages ?? pagination?.total_pages ?? 1;
-
+const ClientJobs = ({
+  clientId,
+  jobs,
+  isLoading,
+  isError,
+  search,
+  debouncedSearch,
+  setSearch,
+  page,
+  setPage,
+  perPage,
+  setPerPage,
+  totalPages,
+}: ClientJobsProps) => {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Jobs</CardTitle>
-      </CardHeader>
-
       <CardContent>
         <div className="space-y-4">
-          <InputGroup>
-            <InputGroupInput
-              placeholder="Search this client's jobs..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-            <InputGroupAddon>
-              <Search />
-            </InputGroupAddon>
-          </InputGroup>
+          <div className="max-w-md">
+            <InputGroup>
+              <InputGroupInput
+                placeholder="Search this client's jobs..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+              <InputGroupAddon>
+                <Search />
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
 
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
+                <TableHead>Created At</TableHead>
                 <TableHead>Deadline</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Applications</TableHead>
@@ -90,15 +94,15 @@ const ClientJobs = ({ clientId }: ClientJobsProps) => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={5}>
-                    <div className="flex h-32 items-center justify-center">
+                  <TableCell colSpan={6}>
+                    <div className="flex h-40 items-center justify-center">
                       <Spinner />
                     </div>
                   </TableCell>
                 </TableRow>
               ) : isError ? (
                 <TableRow>
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={6}>
                     <p className="py-10 text-center text-muted-foreground">
                       This client&apos;s jobs could not be loaded.
                     </p>
@@ -106,7 +110,7 @@ const ClientJobs = ({ clientId }: ClientJobsProps) => {
                 </TableRow>
               ) : jobs.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={6}>
                     <div className="flex flex-col items-center gap-3 py-10 text-muted-foreground">
                       <p>
                         {debouncedSearch
@@ -131,6 +135,7 @@ const ClientJobs = ({ clientId }: ClientJobsProps) => {
                         capitalizeText(job.position?.position_name) ||
                         "—"}
                     </TableCell>
+                    <TableCell>{formatDate(job.created_at)}</TableCell>
                     <TableCell>{formatDate(job.dead_line)}</TableCell>
                     <TableCell>
                       {Number(job.published) === 1 ? (
@@ -143,7 +148,9 @@ const ClientJobs = ({ clientId }: ClientJobsProps) => {
                     <TableCell>
                       <div className="flex justify-end">
                         <Button asChild variant="link" size="sm">
-                          <Link to={`/app/jobs/${job.id}`}>View</Link>
+                          <Link to={`/app/clients/${clientId}/jobs/${job.id}`}>
+                            View
+                          </Link>
                         </Button>
                       </div>
                     </TableCell>
@@ -155,8 +162,8 @@ const ClientJobs = ({ clientId }: ClientJobsProps) => {
 
           {jobs.length > 0 && (
             <DataPagination
-              page={currentPage}
-              perPage={currentLimit}
+              page={page}
+              perPage={perPage}
               totalPages={totalPages}
               onPageChange={setPage}
               onPerPageChange={(value) => {

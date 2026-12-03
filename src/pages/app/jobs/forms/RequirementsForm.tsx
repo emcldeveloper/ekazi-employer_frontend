@@ -45,6 +45,15 @@ import type {
   JobRequirementPayload,
 } from "@/@types/job-forms";
 
+const RequiredMark = () => (
+  <span aria-hidden="true" className="text-destructive">
+    *
+  </span>
+);
+
+const toOptionalNumber = (value: unknown) =>
+  value === "" || value == null ? undefined : Number(value);
+
 interface RequirementsFormProps {
   createdJobId?: number;
   job?: Job;
@@ -217,7 +226,9 @@ const RequirementsForm = ({
       <form id="requirements-form" onSubmit={handleSubmit(onSubmit)}>
         <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field>
-            <FieldLabel>Experience years</FieldLabel>
+            <FieldLabel>
+              Experience years <RequiredMark />
+            </FieldLabel>
             <Input
               type="text"
               {...register("years_experience", {
@@ -230,30 +241,9 @@ const RequirementsForm = ({
           </Field>
 
           <Field>
-            <FieldLabel>Age Group (min - max)</FieldLabel>
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                {...register("applicant_min_age", {
-                  valueAsNumber: true,
-                  required: "Age group is required",
-                })}
-              />
-              <Input
-                type="number"
-                {...register("applicant_max_age", {
-                  valueAsNumber: true,
-                  required: "Age group is required",
-                })}
-              />
-            </div>
-            {errors.applicant_min_age && (
-              <FieldError>{errors.applicant_min_age.message}</FieldError>
-            )}
-          </Field>
-
-          <Field>
-            <FieldLabel>Gender</FieldLabel>
+            <FieldLabel>
+              Gender <RequiredMark />
+            </FieldLabel>
             <Controller
               name="gender_id"
               control={control}
@@ -278,7 +268,9 @@ const RequirementsForm = ({
           </Field>
 
           <Field>
-            <FieldLabel>Culture</FieldLabel>
+            <FieldLabel>
+              Culture <RequiredMark />
+            </FieldLabel>
             <Controller
               name="culture_ids"
               control={control}
@@ -302,7 +294,9 @@ const RequirementsForm = ({
           </Field>
 
           <Field>
-            <FieldLabel>Personality</FieldLabel>
+            <FieldLabel>
+              Personality <RequiredMark />
+            </FieldLabel>
             <Controller
               name="personality_ids"
               control={control}
@@ -327,7 +321,9 @@ const RequirementsForm = ({
           </Field>
 
           <Field>
-            <FieldLabel>Skills</FieldLabel>
+            <FieldLabel>
+              Skills <RequiredMark />
+            </FieldLabel>
             <Controller
               name="knowledge_ids"
               control={control}
@@ -352,13 +348,36 @@ const RequirementsForm = ({
           </Field>
 
           <Field>
+            <FieldLabel>Age Group (min - max)</FieldLabel>
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                {...register("applicant_min_age", {
+                  setValueAs: toOptionalNumber,
+                })}
+              />
+              <Input
+                type="number"
+                {...register("applicant_max_age", {
+                  setValueAs: toOptionalNumber,
+                  validate: (max, { applicant_min_age: min }) =>
+                    max == null ||
+                    min == null ||
+                    max >= min ||
+                    "Max age must be greater than or equal to min age",
+                })}
+              />
+            </div>
+            {errors.applicant_max_age && (
+              <FieldError>{errors.applicant_max_age.message}</FieldError>
+            )}
+          </Field>
+
+          <Field>
             <FieldLabel>Software</FieldLabel>
             <Controller
               name="software_ids"
               control={control}
-              rules={{
-                required: "Software is required",
-              }}
               render={({ field }) => (
                 <SearchCreatableSelect
                   {...field}
@@ -371,9 +390,6 @@ const RequirementsForm = ({
                 />
               )}
             />
-            {errors.software_ids && (
-              <FieldError>{errors.software_ids.message}</FieldError>
-            )}
           </Field>
 
           <Field>
@@ -381,9 +397,6 @@ const RequirementsForm = ({
             <Controller
               name="proficiency_ids"
               control={control}
-              rules={{
-                required: "Proficiency is required",
-              }}
               render={({ field }) => (
                 <SearchCreatableSelect
                   {...field}
@@ -396,9 +409,6 @@ const RequirementsForm = ({
                 />
               )}
             />
-            {errors.proficiency_ids && (
-              <FieldError>{errors.proficiency_ids.message}</FieldError>
-            )}
           </Field>
 
           <Field>
@@ -406,9 +416,6 @@ const RequirementsForm = ({
             <Controller
               name="tool_ids"
               control={control}
-              rules={{
-                required: "Tool is required",
-              }}
               render={({ field }) => (
                 <SearchCreatableSelect
                   {...field}
@@ -420,9 +427,6 @@ const RequirementsForm = ({
                 />
               )}
             />
-            {errors.tool_ids && (
-              <FieldError>{errors.tool_ids.message}</FieldError>
-            )}
           </Field>
         </FieldGroup>
 

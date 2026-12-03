@@ -38,9 +38,9 @@ export type JobRequirementFormValues = {
 export type JobReportingData = {
   job_id: number;
 
-  report_to?: string;
-  supervises?: string;
-  interacts_with?: string;
+  report_to?: string | null;
+  supervises?: string | null;
+  interacts_with?: string | null;
 };
 
 export type JobLocationData = {

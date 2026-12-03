@@ -11,7 +11,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { useDeleteJob } from "@/hooks/jobs";
+import { useDeleteJob, useJobsBasePath } from "@/hooks/jobs";
 import { Trash2Icon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -22,13 +22,14 @@ interface DeleteJobProps {
 
 const DeleteJob = ({ jobId }: DeleteJobProps) => {
   const navigate = useNavigate();
+  const { listPath } = useJobsBasePath();
 
   const { mutate: deleteJob, isPending: isDeleting } = useDeleteJob(jobId);
 
   const handleDeleteJob = () => {
     deleteJob(undefined, {
       onSuccess: (res) => {
-        navigate("/app/jobs");
+        navigate(listPath);
         toast.success(res?.message || "Job Deleted Succesfully");
       },
       onError: (error) => {

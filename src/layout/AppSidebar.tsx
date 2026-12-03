@@ -35,7 +35,7 @@ import {
 import { Link, useLocation } from "react-router-dom";
 import { BASE_URL } from "@/config/config";
 import { useProfile } from "@/hooks/profile";
-import { PERMISSIONS, ROLES } from "@/constants/role-permissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 import { useRolePermissions } from "@/hooks/useRolePermissions";
 import { isRouteActive } from "@/utils/helpers";
 import { NavUser } from "@/components/nav-user";
@@ -46,6 +46,7 @@ type NavItem = {
   icon: LucideIcon;
   permission?: string;
   roles?: number[];
+  accountTypes?: string[];
   items?: {
     title: string;
     url: string;
@@ -95,7 +96,7 @@ const navItems: NavItem[] = [
     url: "/app/clients",
     icon: BriefcaseBusiness,
     permission: PERMISSIONS.VIEW_CLIENT,
-    roles: [ROLES.RECRUITER],
+    accountTypes: ["recruiter"],
   },
   {
     title: "Tasks",
@@ -139,7 +140,7 @@ const navItems: NavItem[] = [
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const location = useLocation();
 
-  const { hasPermission, hasRole } = useRolePermissions();
+  const { hasPermission, hasRole, hasAccountType } = useRolePermissions();
 
   // Custom Logo for each company
   const { data: companyProfile } = useProfile();
@@ -197,7 +198,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 .filter(
                   (item) =>
                     (!item.permission || hasPermission(item.permission)) &&
-                    (!item.roles || hasRole(...item.roles)),
+                    (!item.roles || hasRole(...item.roles)) &&
+                    (!item.accountTypes ||
+                      hasAccountType(...item.accountTypes)),
                 )
                 .map((item) => {
                   const Icon = item.icon;

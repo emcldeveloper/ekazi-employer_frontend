@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useApplicationStages } from "@/hooks/universals";
+import { useJobsBasePath } from "@/hooks/jobs";
 import type { ApplicationStage } from "@/@types/universals";
 import type { StageStatistics } from "@/@types/applications";
 
@@ -20,6 +21,7 @@ const ApplicationStages = ({
   stageStatistics,
 }: ApplicationStagesProps) => {
   const navigate = useNavigate();
+  const { jobsBasePath } = useJobsBasePath();
 
   const { data: stages = [] } = useApplicationStages();
 
@@ -41,7 +43,7 @@ const ApplicationStages = ({
             className="w-full justify-between"
             onClick={() =>
               navigate(
-                `/app/jobs/${jobId}/applications/${stage.stage_name.toLowerCase()}`,
+                `${jobsBasePath}/${jobId}/applications/${stage.stage_name.toLowerCase()}`,
               )
             }
           >

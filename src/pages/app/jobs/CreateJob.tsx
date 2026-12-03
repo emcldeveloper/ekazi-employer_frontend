@@ -157,14 +157,14 @@ const CreateJob = () => {
 
   const backLink =
     jobId !== null
-      ? { to: `/app/jobs/${jobId}`, label: "Back to job" }
+      ? { to: `${basePath}/${jobId}`, label: "Back to job" }
       : clientId !== null
         ? { to: `/app/clients/${clientId}`, label: "Back to client" }
         : { to: "/app/jobs", label: "Back to jobs" };
 
-  // Job details is shared by both flows, so finishing always lands there.
+  // Finishing lands on job details for the route the wizard was opened from.
   const finish = (targetJobId: number) => {
-    navigate(`/app/jobs/${targetJobId}`);
+    navigate(`${basePath}/${targetJobId}`);
   };
 
   const goNext = () => {
@@ -361,9 +361,9 @@ const CreateJob = () => {
                   onClick={() => goToStep(index)}
                 >
                   {index + 1}. {item.title}
-                  {item.optional && (
+                  {/* {item.optional && (
                     <span className="text-muted-foreground">(optional)</span>
-                  )}
+                  )} */}
                 </Button>
               </li>
             ))}

@@ -46,6 +46,12 @@ interface BasicInfoFormProps {
   onLoadingChange?: (loading: boolean) => void;
 }
 
+const RequiredMark = () => (
+  <span aria-hidden="true" className="text-destructive">
+    *
+  </span>
+);
+
 const BasicInfoForm = ({
   job,
   clientId,
@@ -245,7 +251,9 @@ const BasicInfoForm = ({
       <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Job title */}
         <Field>
-          <FieldLabel htmlFor="title">Job Title</FieldLabel>
+          <FieldLabel htmlFor="title">
+            Job Title <RequiredMark />
+          </FieldLabel>
           <Controller
             name="position_id"
             rules={{ required: "Title is required" }}
@@ -277,7 +285,9 @@ const BasicInfoForm = ({
 
         {/* Job Type */}
         <Field>
-          <FieldLabel htmlFor="type_id">Job Type</FieldLabel>
+          <FieldLabel htmlFor="type_id">
+            Job Type <RequiredMark />
+          </FieldLabel>
           <Controller
             name="type_id"
             control={control}
@@ -301,7 +311,9 @@ const BasicInfoForm = ({
 
         {/* Number of positions */}
         <Field>
-          <FieldLabel htmlFor="quantity">Number of Positions</FieldLabel>
+          <FieldLabel htmlFor="quantity">
+            Number of Positions <RequiredMark />
+          </FieldLabel>
           <Input
             id="quantity"
             type="number"
@@ -323,7 +335,9 @@ const BasicInfoForm = ({
 
         {/* Position levels */}
         <Field>
-          <FieldLabel htmlFor="position_level_id">Position Level</FieldLabel>
+          <FieldLabel htmlFor="position_level_id">
+            Position Level <RequiredMark />
+          </FieldLabel>
           <Controller
             name="position_level_id"
             control={control}
@@ -349,7 +363,9 @@ const BasicInfoForm = ({
 
         {/* Job Category */}
         <Field>
-          <FieldLabel htmlFor="category_id">Category</FieldLabel>
+          <FieldLabel htmlFor="category_id">
+            Category <RequiredMark />
+          </FieldLabel>
           <Controller
             name="category_id"
             control={control}
@@ -384,7 +400,9 @@ const BasicInfoForm = ({
 
         {/* Industries */}
         <Field>
-          <FieldLabel htmlFor="industry_id">Industry</FieldLabel>
+          <FieldLabel htmlFor="industry_id">
+            Industry <RequiredMark />
+          </FieldLabel>
           <Controller
             name="industry_id"
             control={control}
@@ -417,60 +435,11 @@ const BasicInfoForm = ({
           )}
         </Field>
 
-        {/* Salary range */}
-        <Field>
-          <FieldLabel htmlFor="from_salary_id">Minimum Salary</FieldLabel>
-          <Controller
-            name="from_salary"
-            control={control}
-            rules={{
-              required: "Minimum salary is required",
-            }}
-            render={({ field }) => (
-              <SearchSelect
-                {...field}
-                isClearable
-                options={salaryOptions}
-                value={salaryOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value ?? null)}
-              />
-            )}
-          />
-          {errors.from_salary && (
-            <FieldError>{errors.from_salary.message}</FieldError>
-          )}
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor="to_salary_id">Maximum Salary</FieldLabel>
-          <Controller
-            name="to_salary"
-            control={control}
-            rules={{
-              required: "Maximum salary is required",
-            }}
-            render={({ field }) => (
-              <SearchSelect
-                {...field}
-                isClearable
-                options={salaryOptions}
-                value={salaryOptions.find(
-                  (option: OptionType) => option.value === field.value,
-                )}
-                onChange={(option) => field.onChange(option?.value ?? null)}
-              />
-            )}
-          />
-          {errors.to_salary && (
-            <FieldError>{errors.to_salary.message}</FieldError>
-          )}
-        </Field>
-
         {/* Location */}
         <Field>
-          <FieldLabel>Country</FieldLabel>
+          <FieldLabel>
+            Country <RequiredMark />
+          </FieldLabel>
           <Controller
             name="country_id"
             control={control}
@@ -490,12 +459,14 @@ const BasicInfoForm = ({
             )}
           />
           {errors.country_id && (
-            <p className="text-xs text-red-500">{errors.country_id.message}</p>
+            <FieldError>{errors.country_id.message}</FieldError>
           )}
         </Field>
 
         <Field>
-          <FieldLabel>Region</FieldLabel>
+          <FieldLabel>
+            Region <RequiredMark />
+          </FieldLabel>
           <Controller
             name="region_id"
             control={control}
@@ -516,23 +487,30 @@ const BasicInfoForm = ({
             )}
           />
           {errors.region_id && (
-            <p className="text-xs text-red-500">{errors.region_id.message}</p>
+            <FieldError>{errors.region_id.message}</FieldError>
           )}
         </Field>
 
         <Field>
-          <FieldLabel>Sub Location</FieldLabel>
+          <FieldLabel>
+            Sub Location <RequiredMark />
+          </FieldLabel>
           <Input
             disabled={!selectedRegion}
             {...register("sub_location", {
               required: "Sub location is required",
             })}
           />
+          {errors.sub_location && (
+            <FieldError>{errors.sub_location.message}</FieldError>
+          )}
         </Field>
 
         {/* Deadline */}
         <Field>
-          <FieldLabel htmlFor="dead_line">Deadline</FieldLabel>
+          <FieldLabel htmlFor="dead_line">
+            Deadline <RequiredMark />
+          </FieldLabel>
           <Input
             id="dead_line"
             type="date"
@@ -543,6 +521,49 @@ const BasicInfoForm = ({
           {errors.dead_line && (
             <FieldError>{errors.dead_line.message}</FieldError>
           )}
+        </Field>
+
+        {/* Salary range (optional) */}
+        <Field>
+          <FieldLabel htmlFor="from_salary_id">Minimum Salary</FieldLabel>
+          <Controller
+            name="from_salary"
+            control={control}
+            render={({ field }) => (
+              <SearchSelect
+                {...field}
+                isClearable
+                options={salaryOptions}
+                value={
+                  salaryOptions.find(
+                    (option: OptionType) => option.value === field.value,
+                  ) ?? null
+                }
+                onChange={(option) => field.onChange(option?.value ?? null)}
+              />
+            )}
+          />
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="to_salary_id">Maximum Salary</FieldLabel>
+          <Controller
+            name="to_salary"
+            control={control}
+            render={({ field }) => (
+              <SearchSelect
+                {...field}
+                isClearable
+                options={salaryOptions}
+                value={
+                  salaryOptions.find(
+                    (option: OptionType) => option.value === field.value,
+                  ) ?? null
+                }
+                onChange={(option) => field.onChange(option?.value ?? null)}
+              />
+            )}
+          />
         </Field>
 
         {/* <Button type="submit" disabled={isCreating || isUpdating}>
