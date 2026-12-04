@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { ROLES } from "@/constants/role-permissions";
 
 type RoleRouteProps = {
   roles?: number[];
@@ -12,7 +13,7 @@ const RoleRoute = ({
   roles,
   accountTypes,
   permission,
-  redirectTo = "/app/dashboard",
+  redirectTo,
 }: RoleRouteProps) => {
   const { hasRole, hasAccountType, hasPermission, isLoading } =
     useRolePermissions();
@@ -27,7 +28,15 @@ const RoleRoute = ({
     (!permission || hasPermission(permission));
 
   if (!allowed) {
-    return <Navigate to={redirectTo} replace />;
+    // Send each role to its own home so a blocked user never bounces
+    // between the /app and /admin guards.
+    const home = hasRole(ROLES.ADMIN)
+      ? "/admin/dashboard"
+      : hasRole(ROLES.EMPLOYER, ROLES.RECRUITER)
+        ? "/app/dashboard"
+        : "/login";
+
+    return <Navigate to={redirectTo ?? home} replace />;
   }
 
   return <Outlet />;

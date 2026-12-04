@@ -12,7 +12,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 
 import ProtectedRoutes from "./routes/ProtectedRoutes";
 import RoleRoute from "./routes/RoleRoute";
-import { PERMISSIONS } from "./constants/role-permissions";
+import { PERMISSIONS, ROLES } from "./constants/role-permissions";
 import AppLayout from "./layout/AppLayout";
 import Dashboard from "./pages/app/dashboard/Dashboard";
 import JobsPage from "./pages/app/jobs/JobsPage";
@@ -108,172 +108,315 @@ const App = () => {
               <Route path="/not-verified" element={<NotVerifiedPage />} />
 
               <Route element={<ProtectedRoutes />}>
-                <Route element={<AppLayout />}>
-                  <Route path="/app">
-                    <Route path="dashboard" element={<Dashboard />} />
-                    <Route path="profile" element={<AccountProfile />} />
-                    <Route path="profile/create" element={<CreateProfile />} />
-                    <Route path="profile/edit" element={<CreateProfile />} />
-                    <Route path="jobs" element={<JobsPage />} />
-                    <Route
-                      path="jobs/preview-on-ekazi"
-                      element={<PreviewJobs />}
-                    />
-                    <Route path="jobs/create" element={<CreateJob />} />
-                    <Route path="jobs/:id/setup" element={<CreateJob />} />
-                    <Route path="jobs/:id" element={<JobDetails />} />
-                    <Route
-                      path="jobs/:id/applications"
-                      element={<JobApplications />}
-                    />
-                    <Route
-                      path="jobs/:id/applications/:stage"
-                      element={<JobApplications />}
-                    />
-                    <Route
-                      path="jobs/:id/potential-candidates"
-                      element={<PotentialCandidates />}
-                    />
-                    <Route path="job-seekers" element={<JobseekersPage />} />
-                    <Route path="applicants" element={<ApplicantsPage />} />
-                    {/* Client */}
-                    <Route
-                      element={
-                        <RoleRoute
-                          accountTypes={["recruiter"]}
-                          permission={PERMISSIONS.VIEW_CLIENT}
+                {/* Employer and recruiter accounts, including staff (role 9) */}
+                <Route
+                  element={
+                    <RoleRoute roles={[ROLES.EMPLOYER, ROLES.RECRUITER]} />
+                  }
+                >
+                  <Route element={<AppLayout />}>
+                    <Route path="/app">
+                      {/* Unguarded: every permission guard redirects here */}
+                      <Route path="dashboard" element={<Dashboard />} />
+                      <Route path="reports" element={<Dashboard />} />
+
+                      {/* Profile */}
+                      <Route
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_PROFILE} />
+                        }
+                      >
+                        <Route path="profile" element={<AccountProfile />} />
+                      </Route>
+                      <Route
+                        element={
+                          <RoleRoute permission={PERMISSIONS.UPDATE_PROFILE} />
+                        }
+                      >
+                        <Route
+                          path="profile/create"
+                          element={<CreateProfile />}
                         />
-                      }
-                    >
-                      <Route path="clients" element={<ClientsPage />} />
+                        <Route path="profile/edit" element={<CreateProfile />} />
+                      </Route>
+
+                      {/* Jobs */}
                       <Route
-                        path="clients/:clientId"
-                        element={<ClientDetails />}
-                      />
+                        element={<RoleRoute permission={PERMISSIONS.VIEW_JOBS} />}
+                      >
+                        <Route path="jobs" element={<JobsPage />} />
+                        <Route
+                          path="jobs/preview-on-ekazi"
+                          element={<PreviewJobs />}
+                        />
+                        <Route path="jobs/:id" element={<JobDetails />} />
+                      </Route>
                       <Route
-                        path="clients/:clientId/jobs/create"
-                        element={<CreateJob />}
-                      />
+                        element={<RoleRoute permission={PERMISSIONS.POST_JOB} />}
+                      >
+                        <Route path="jobs/create" element={<CreateJob />} />
+                      </Route>
                       <Route
-                        path="clients/:clientId/jobs/:id"
-                        element={<JobDetails />}
-                      />
+                        element={<RoleRoute permission={PERMISSIONS.EDIT_JOB} />}
+                      >
+                        <Route path="jobs/:id/setup" element={<CreateJob />} />
+                      </Route>
                       <Route
-                        path="clients/:clientId/jobs/:id/setup"
-                        element={<CreateJob />}
-                      />
+                        element={
+                          <RoleRoute
+                            permission={PERMISSIONS.VIEW_JOB_APPLICATIONS}
+                          />
+                        }
+                      >
+                        <Route
+                          path="jobs/:id/applications"
+                          element={<JobApplications />}
+                        />
+                        <Route
+                          path="jobs/:id/applications/:stage"
+                          element={<JobApplications />}
+                        />
+                      </Route>
                       <Route
-                        path="clients/:clientId/jobs/:id/applications"
-                        element={<JobApplications />}
-                      />
+                        element={
+                          <RoleRoute
+                            permission={PERMISSIONS.VIEW_POTENTIAL_CANDIDATES}
+                          />
+                        }
+                      >
+                        <Route
+                          path="jobs/:id/potential-candidates"
+                          element={<PotentialCandidates />}
+                        />
+                      </Route>
+
+                      {/* Job seekers and applicants */}
                       <Route
-                        path="clients/:clientId/jobs/:id/applications/:stage"
-                        element={<JobApplications />}
-                      />
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_JOBSEEKERS} />
+                        }
+                      >
+                        <Route path="job-seekers" element={<JobseekersPage />} />
+                      </Route>
                       <Route
-                        path="clients/:clientId/jobs/:id/potential-candidates"
-                        element={<PotentialCandidates />}
-                      />
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_APPLICANTS} />
+                        }
+                      >
+                        <Route path="applicants" element={<ApplicantsPage />} />
+                      </Route>
+
+                      {/* Client */}
+                      <Route
+                        element={
+                          <RoleRoute
+                            accountTypes={["recruiter"]}
+                            permission={PERMISSIONS.VIEW_CLIENT}
+                          />
+                        }
+                      >
+                        <Route path="clients" element={<ClientsPage />} />
+                        <Route
+                          path="clients/:clientId"
+                          element={<ClientDetails />}
+                        />
+                        <Route
+                          element={
+                            <RoleRoute permission={PERMISSIONS.POST_JOB} />
+                          }
+                        >
+                          <Route
+                            path="clients/:clientId/jobs/create"
+                            element={<CreateJob />}
+                          />
+                        </Route>
+                        <Route
+                          element={
+                            <RoleRoute permission={PERMISSIONS.VIEW_JOBS} />
+                          }
+                        >
+                          <Route
+                            path="clients/:clientId/jobs/:id"
+                            element={<JobDetails />}
+                          />
+                        </Route>
+                        <Route
+                          element={
+                            <RoleRoute permission={PERMISSIONS.EDIT_JOB} />
+                          }
+                        >
+                          <Route
+                            path="clients/:clientId/jobs/:id/setup"
+                            element={<CreateJob />}
+                          />
+                        </Route>
+                        <Route
+                          element={
+                            <RoleRoute
+                              permission={PERMISSIONS.VIEW_JOB_APPLICATIONS}
+                            />
+                          }
+                        >
+                          <Route
+                            path="clients/:clientId/jobs/:id/applications"
+                            element={<JobApplications />}
+                          />
+                          <Route
+                            path="clients/:clientId/jobs/:id/applications/:stage"
+                            element={<JobApplications />}
+                          />
+                        </Route>
+                        <Route
+                          element={
+                            <RoleRoute
+                              permission={PERMISSIONS.VIEW_POTENTIAL_CANDIDATES}
+                            />
+                          }
+                        >
+                          <Route
+                            path="clients/:clientId/jobs/:id/potential-candidates"
+                            element={<PotentialCandidates />}
+                          />
+                        </Route>
+                      </Route>
+                      {/* End client */}
+
+                      <Route
+                        element={<RoleRoute permission={PERMISSIONS.VIEW_TASKS} />}
+                      >
+                        <Route path="tasks" element={<TasksPage />} />
+                      </Route>
+                      <Route
+                        element={<RoleRoute permission={PERMISSIONS.VIEW_STAFF} />}
+                      >
+                        <Route path="staff" element={<StaffPage />} />
+                      </Route>
+                      <Route
+                        element={<RoleRoute permission={PERMISSIONS.VIEW_FORMS} />}
+                      >
+                        <Route path="forms" element={<FormsPage />} />
+                      </Route>
+                      <Route
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_SUBSCRIPTION} />
+                        }
+                      >
+                        <Route
+                          path="subscription"
+                          element={<SubscriptionPage />}
+                        />
+                      </Route>
+
+                      {/* Same permission the sidebar uses for these items */}
+                      <Route
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_SETTINGS} />
+                        }
+                      >
+                        <Route
+                          path="correspondences"
+                          element={<MessagesPage />}
+                        />
+                        <Route
+                          path="notifications"
+                          element={<NotificationsPage />}
+                        />
+                        <Route path="settings" element={<SettingsPage />} />
+                      </Route>
                     </Route>
-                    {/* End client */}
-                    <Route path="tasks" element={<TasksPage />} />
-                    <Route path="staff" element={<StaffPage />} />
-                    <Route path="forms" element={<FormsPage />} />
-                    <Route path="subscription" element={<SubscriptionPage />} />
-                    <Route path="reports" element={<Dashboard />} />
-                    <Route path="correspondences" element={<MessagesPage />} />
-                    <Route
-                      path="notifications"
-                      element={<NotificationsPage />}
-                    />
-                    <Route path="settings" element={<SettingsPage />} />
                   </Route>
                 </Route>
 
                 {/* Admin routes */}
-                <Route element={<AdminLayout />}>
-                  <Route path="/admin">
-                    <Route path="dashboard" element={<AdminDashboard />} />
+                <Route
+                  element={
+                    <RoleRoute roles={[ROLES.ADMIN]} />
+                  }
+                >
+                  <Route element={<AdminLayout />}>
+                    <Route path="/admin">
+                      <Route path="dashboard" element={<AdminDashboard />} />
 
-                    <Route path="employers" element={<AdminEmployersPage />} />
-                    <Route path="employers/:id" element={<EmployerDetails />} />
+                      <Route path="employers" element={<AdminEmployersPage />} />
+                      <Route path="employers/:id" element={<EmployerDetails />} />
 
-                    <Route
-                      path="recruiters"
-                      element={<AdminRecruitersPage />}
-                    />
-                    <Route
-                      path="recruiters/:id"
-                      element={<EmployerDetails />}
-                    />
-
-                    <Route
-                      path="jobseekers"
-                      element={<AdminJobseekersPage />}
-                    />
-                    <Route
-                      path="freelancers"
-                      element={<AdminFreelancersPage />}
-                    />
-                    <Route
-                      path="applicants"
-                      element={<AdminApplicantsPage />}
-                    />
-
-                    <Route path="jobs" element={<AdminJobsPage />} />
-
-                    <Route path="articles" element={<AdminArticlesPage />} />
-                    <Route
-                      path="subscriptions"
-                      element={<AdminSubscriptionsPage />}
-                    />
-                    <Route path="reports" element={<AdminReportsPage />} />
-
-                    <Route path="settings" element={<AdminSettingsPage />}>
-                      <Route index element={<Countries />} />
-                      <Route path="countries" element={<Countries />} />
-                      <Route path="regions" element={<Regions />} />
-                      <Route path="industries" element={<Industries />} />
-                      <Route path="languages" element={<Languages />} />
-                      <Route path="language-read" element={<LanguageRead />} />
                       <Route
-                        path="language-speak"
-                        element={<LanguageSpeak />}
+                        path="recruiters"
+                        element={<AdminRecruitersPage />}
                       />
                       <Route
-                        path="language-write"
-                        element={<LanguageWrite />}
+                        path="recruiters/:id"
+                        element={<EmployerDetails />}
+                      />
+
+                      <Route
+                        path="jobseekers"
+                        element={<AdminJobseekersPage />}
                       />
                       <Route
-                        path="language-understand"
-                        element={<LanguageUnderstand />}
+                        path="freelancers"
+                        element={<AdminFreelancersPage />}
                       />
-                      <Route path="institutions" element={<Institutions />} />
                       <Route
-                        path="education-level"
-                        element={<EducationLevels />}
+                        path="applicants"
+                        element={<AdminApplicantsPage />}
                       />
-                      <Route path="courses" element={<Courses />} />
-                      <Route path="majors" element={<Majors />} />
-                      <Route path="skills" element={<Skills />} />
-                      <Route path="softwares" element={<Softwares />} />
-                      <Route path="tools" element={<Tools />} />
-                      <Route path="cultures" element={<Cultures />} />
-                      <Route path="personalities" element={<Personalities />} />
-                      <Route path="proficiencies" element={<Proficiencies />} />
-                      <Route path="genders" element={<Genders />} />
-                      <Route path="positions" element={<Positions />} />
+
+                      <Route path="jobs" element={<AdminJobsPage />} />
+
+                      <Route path="articles" element={<AdminArticlesPage />} />
                       <Route
-                        path="position-level"
-                        element={<PositionLevels />}
+                        path="subscriptions"
+                        element={<AdminSubscriptionsPage />}
                       />
-                      <Route path="job-types" element={<JobTypes />} />
-                      <Route
-                        path="experience-levels"
-                        element={<ExperienceLevels />}
-                      />
-                      <Route path="salary-ranges" element={<SalaryRanges />} />
-                      <Route path="permissions" element={<Permissions />} />
+                      <Route path="reports" element={<AdminReportsPage />} />
+
+                      <Route path="settings" element={<AdminSettingsPage />}>
+                        <Route index element={<Countries />} />
+                        <Route path="countries" element={<Countries />} />
+                        <Route path="regions" element={<Regions />} />
+                        <Route path="industries" element={<Industries />} />
+                        <Route path="languages" element={<Languages />} />
+                        <Route path="language-read" element={<LanguageRead />} />
+                        <Route
+                          path="language-speak"
+                          element={<LanguageSpeak />}
+                        />
+                        <Route
+                          path="language-write"
+                          element={<LanguageWrite />}
+                        />
+                        <Route
+                          path="language-understand"
+                          element={<LanguageUnderstand />}
+                        />
+                        <Route path="institutions" element={<Institutions />} />
+                        <Route
+                          path="education-level"
+                          element={<EducationLevels />}
+                        />
+                        <Route path="courses" element={<Courses />} />
+                        <Route path="majors" element={<Majors />} />
+                        <Route path="skills" element={<Skills />} />
+                        <Route path="softwares" element={<Softwares />} />
+                        <Route path="tools" element={<Tools />} />
+                        <Route path="cultures" element={<Cultures />} />
+                        <Route path="personalities" element={<Personalities />} />
+                        <Route path="proficiencies" element={<Proficiencies />} />
+                        <Route path="genders" element={<Genders />} />
+                        <Route path="positions" element={<Positions />} />
+                        <Route
+                          path="position-level"
+                          element={<PositionLevels />}
+                        />
+                        <Route path="job-types" element={<JobTypes />} />
+                        <Route
+                          path="experience-levels"
+                          element={<ExperienceLevels />}
+                        />
+                        <Route path="salary-ranges" element={<SalaryRanges />} />
+                        <Route path="permissions" element={<Permissions />} />
+                      </Route>
                     </Route>
                   </Route>
                 </Route>

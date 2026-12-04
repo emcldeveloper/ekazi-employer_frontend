@@ -198,7 +198,7 @@ const CreateJob = () => {
     return null;
   }
 
-  if (!hasPermission(PERMISSIONS.POST_JOB)) {
+  if (!hasPermission(isNewJob ? PERMISSIONS.POST_JOB : PERMISSIONS.EDIT_JOB)) {
     return <Navigate to="/app/jobs" replace />;
   }
 
