@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Plus } from "lucide-react";
+import { MessageCircle, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import type {
@@ -49,6 +49,14 @@ type StartThreadDialogProps = {
   jobId?: number;
   /** Called with the new thread id once it has been created. */
   onCreated?: (threadId: number) => void;
+  /**
+   * Fixed recipient, e.g. when starting from a jobseeker's profile.
+   * Hides the jobseeker picker and messages this account directly.
+   */
+  recipient?: {
+    userId: number;
+    name: string;
+  };
 };
 
 const getJobseekerName = (jobseeker: Jobseeker) =>
@@ -57,7 +65,11 @@ const getJobseekerName = (jobseeker: Jobseeker) =>
     .join(" ")
     .trim() || `Jobseeker #${jobseeker.id}`;
 
-const StartThreadDialog = ({ jobId, onCreated }: StartThreadDialogProps) => {
+const StartThreadDialog = ({
+  jobId,
+  onCreated,
+  recipient,
+}: StartThreadDialogProps) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 500);
@@ -69,11 +81,15 @@ const StartThreadDialog = ({ jobId, onCreated }: StartThreadDialogProps) => {
     reset,
     formState: { errors },
   } = useForm<StartThreadForm>({
-    defaultValues: { subject: "", user_id: null },
+    defaultValues: { subject: "", user_id: recipient?.userId ?? null },
   });
 
   const { data: jobseekersData, isLoading: isLoadingJobseekers } =
-    useJobseekers({ search: debouncedSearch });
+    useJobseekers(
+      { search: debouncedSearch },
+      // No picker when the recipient is fixed, so skip the lookup.
+      { enabled: open && !recipient },
+    );
 
   const jobseekerOptions: JobseekerOption[] = (
     (jobseekersData?.data ?? []) as Jobseeker[]
@@ -120,54 +136,77 @@ const StartThreadDialog = ({ jobId, onCreated }: StartThreadDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus data-icon="inline-start" />
-          Start conversation
-        </Button>
+        {recipient ? (
+          <Button variant="outline">
+            <MessageCircle data-icon="inline-start" />
+            Message
+          </Button>
+        ) : (
+          <Button>
+            <Plus data-icon="inline-start" />
+            Start conversation
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Start a conversation</DialogTitle>
             <DialogDescription>
-              Pick a jobseeker and give the conversation a subject.
+              {recipient
+                ? `Start a conversation with ${recipient.name}.`
+                : "Pick a jobseeker and give the conversation a subject."}
             </DialogDescription>
           </DialogHeader>
 
           <FieldGroup>
-            <Field data-invalid={!!errors.user_id}>
-              <FieldLabel htmlFor="user_id">Jobseeker</FieldLabel>
-              <Controller
-                name="user_id"
-                control={control}
-                rules={{ required: "Select a jobseeker" }}
-                render={({ field }) => (
-                  <SearchSelect<JobseekerOption>
-                    inputId="user_id"
-                    isClearable
-                    placeholder="Search jobseekers..."
-                    options={jobseekerOptions}
-                    isLoading={isLoadingJobseekers}
-                    filterOption={null}
-                    value={
-                      jobseekerOptions.find(
-                        (option) => option.value === field.value,
-                      ) ?? null
-                    }
-                    onChange={(option) => field.onChange(option?.value ?? null)}
-                    onInputChange={(value, meta) => {
-                      if (meta.action === "input-change") setSearch(value);
-                    }}
-                    onBlur={field.onBlur}
-                    aria-invalid={!!errors.user_id}
-                    noOptionsMessage={() => "No jobseekers found"}
-                  />
+            {recipient ? (
+              <Field>
+                <FieldLabel htmlFor="recipient">Jobseeker</FieldLabel>
+                <Input
+                  id="recipient"
+                  value={recipient.name}
+                  readOnly
+                  disabled
+                />
+              </Field>
+            ) : (
+              <Field data-invalid={!!errors.user_id}>
+                <FieldLabel htmlFor="user_id">Jobseeker</FieldLabel>
+                <Controller
+                  name="user_id"
+                  control={control}
+                  rules={{ required: "Select a jobseeker" }}
+                  render={({ field }) => (
+                    <SearchSelect<JobseekerOption>
+                      inputId="user_id"
+                      isClearable
+                      placeholder="Search jobseekers..."
+                      options={jobseekerOptions}
+                      isLoading={isLoadingJobseekers}
+                      filterOption={null}
+                      value={
+                        jobseekerOptions.find(
+                          (option) => option.value === field.value,
+                        ) ?? null
+                      }
+                      onChange={(option) =>
+                        field.onChange(option?.value ?? null)
+                      }
+                      onInputChange={(value, meta) => {
+                        if (meta.action === "input-change") setSearch(value);
+                      }}
+                      onBlur={field.onBlur}
+                      aria-invalid={!!errors.user_id}
+                      noOptionsMessage={() => "No jobseekers found"}
+                    />
+                  )}
+                />
+                {errors.user_id && (
+                  <FieldError>{errors.user_id.message}</FieldError>
                 )}
-              />
-              {errors.user_id && (
-                <FieldError>{errors.user_id.message}</FieldError>
-              )}
-            </Field>
+              </Field>
+            )}
 
             <Field data-invalid={!!errors.subject}>
               <FieldLabel htmlFor="subject">Subject</FieldLabel>

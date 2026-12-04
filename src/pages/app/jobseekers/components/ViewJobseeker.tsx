@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
@@ -24,15 +25,34 @@ import JobseekerDetails from "./JobseekerDetails";
 import ShortlistJobseeker from "./ShortlistJobseeker";
 import { useRolePermissions } from "@/hooks/useRolePermissions";
 import { PERMISSIONS } from "@/constants/role-permissions";
+import StartThreadDialog from "@/pages/app/messages/components/StartThreadDialog";
 
 interface ViewJobseekerProps {
   jobseekerId: number;
+  /** Account id used for correspondence; falls back to jobseekerId. */
+  userId?: number;
+  /** Display name shown in the message dialog. */
+  name?: string;
 }
 
-const ViewJobseeker = ({ jobseekerId }: ViewJobseekerProps) => {
+const ViewJobseeker = ({ jobseekerId, userId, name }: ViewJobseekerProps) => {
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
 
   const { hasPermission } = useRolePermissions();
+
+  // Same permission that guards the correspondences route.
+  const messageAction = hasPermission(PERMISSIONS.VIEW_SETTINGS) && (
+    <StartThreadDialog
+      recipient={{
+        userId: userId ?? jobseekerId,
+        name: name || `Jobseeker #${jobseekerId}`,
+      }}
+      onCreated={(threadId) =>
+        navigate(`/app/correspondences?thread=${threadId}`)
+      }
+    />
+  );
 
   return (
     <>
@@ -62,6 +82,8 @@ const ViewJobseeker = ({ jobseekerId }: ViewJobseekerProps) => {
                 {hasPermission(PERMISSIONS.SHORTLIST_JOBSEEKER) && (
                   <ShortlistJobseeker jobseekerId={jobseekerId} />
                 )}
+
+                {messageAction}
 
                 {/* {hasPermission(PERMISSIONS.COLLECT_JOBSEEKER_CV) && (
                   <CollectJobseeker />
@@ -96,6 +118,8 @@ const ViewJobseeker = ({ jobseekerId }: ViewJobseekerProps) => {
                 {hasPermission(PERMISSIONS.SHORTLIST_JOBSEEKER) && (
                   <ShortlistJobseeker jobseekerId={jobseekerId} />
                 )}
+
+                {messageAction}
 
                 {/* {hasPermission(PERMISSIONS.COLLECT_JOBSEEKER_CV) && (
                   <CollectJobseeker />

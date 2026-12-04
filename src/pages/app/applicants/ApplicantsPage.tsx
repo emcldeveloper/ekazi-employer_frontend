@@ -147,7 +147,19 @@ const ApplicantsPage = () => {
                     </TableCell>
 
                     <TableCell className="text-right">
-                      <ViewApplicant applicantId={applicant.id} />
+                      <ViewApplicant
+                        applicantId={applicant.id}
+                        userId={applicant.user_id}
+                        name={capitalizeText(
+                          [
+                            applicant.first_name,
+                            applicant.middle_name,
+                            applicant.last_name,
+                          ]
+                            .filter(Boolean)
+                            .join(" "),
+                        )}
+                      />
                     </TableCell>
                   </TableRow>
                 ))

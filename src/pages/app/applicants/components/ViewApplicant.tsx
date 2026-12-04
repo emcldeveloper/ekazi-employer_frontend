@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
@@ -24,22 +25,41 @@ import JobseekerDetails from "@/pages/app/jobseekers/components/JobseekerDetails
 import ShortlistJobseeker from "@/pages/app/jobseekers/components/ShortlistJobseeker";
 import { useRolePermissions } from "@/hooks/useRolePermissions";
 import { PERMISSIONS } from "@/constants/role-permissions";
+import StartThreadDialog from "@/pages/app/messages/components/StartThreadDialog";
 
 interface ViewJobseekerProps {
   applicantId: number;
+  /** Account id used for correspondence; falls back to applicantId. */
+  userId?: number;
+  /** Display name shown in the message dialog. */
+  name?: string;
 }
 
-const ViewApplicant = ({ applicantId }: ViewJobseekerProps) => {
+const ViewApplicant = ({ applicantId, userId, name }: ViewJobseekerProps) => {
   const isMobile = useIsMobile();
+  const navigate = useNavigate();
 
   const { hasPermission } = useRolePermissions();
+
+  // Same permission that guards the correspondences route.
+  const messageAction = hasPermission(PERMISSIONS.VIEW_SETTINGS) && (
+    <StartThreadDialog
+      recipient={{
+        userId: userId ?? applicantId,
+        name: name || `Applicant #${applicantId}`,
+      }}
+      onCreated={(threadId) =>
+        navigate(`/app/correspondences?thread=${threadId}`)
+      }
+    />
+  );
 
   return (
     <>
       {isMobile ? (
         // For mobile devices
         <Drawer>
-          <DrawerTrigger>
+          <DrawerTrigger asChild>
             <Button size="xs" variant="secondary">
               View
             </Button>
@@ -62,6 +82,8 @@ const ViewApplicant = ({ applicantId }: ViewJobseekerProps) => {
                 {hasPermission(PERMISSIONS.SHORTLIST_JOBSEEKER) && (
                   <ShortlistJobseeker jobseekerId={applicantId} />
                 )}
+
+                {messageAction}
               </div>
             </DrawerFooter>
           </DrawerContent>
@@ -92,6 +114,8 @@ const ViewApplicant = ({ applicantId }: ViewJobseekerProps) => {
                 {hasPermission(PERMISSIONS.SHORTLIST_APPLICANTS) && (
                   <ShortlistJobseeker jobseekerId={applicantId} />
                 )}
+
+                {messageAction}
               </div>
             </SheetFooter>
           </SheetContent>

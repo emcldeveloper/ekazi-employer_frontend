@@ -29,6 +29,7 @@ import {
   getLastMessage,
   getMessagePreview,
   getSenderId,
+  getUnreadCount,
   getUserImage,
   getUserName,
 } from "../utils";
@@ -145,7 +146,7 @@ const ThreadList = ({
           const counterpart = getCounterpart(thread, currentUserId);
           const name = getUserName(counterpart);
           const lastMessage = getLastMessage(thread);
-          const unread = thread.unread_count ?? 0;
+          const unread = getUnreadCount(thread);
           const isActive = activeId === thread.id;
           const isMine =
             !!lastMessage && getSenderId(lastMessage) === currentUserId;
@@ -169,7 +170,7 @@ const ThreadList = ({
 
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate font-bold">{name}</span>
+                    <span className="truncate text-sm font-bold">{name}</span>
                     <time
                       dateTime={timestamp}
                       className="shrink-0 text-sm text-muted-foreground"
@@ -178,7 +179,7 @@ const ThreadList = ({
                     </time>
                   </span>
 
-                  <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-center justify-between gap-2 text-sm">
                     <span
                       className={`truncate ${
                         unread > 0

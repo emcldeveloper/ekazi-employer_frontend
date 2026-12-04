@@ -54,13 +54,9 @@ export const getUserName = (user?: CorrespondenceUser) => {
   return user.name || fullName || user.username || user.email || "Unknown";
 };
 
+/** Single-letter avatar fallback: the first letter of the name. */
 export const getInitials = (name: string) =>
-  name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("") || "U";
+  name.trim().charAt(0).toUpperCase() || "U";
 
 export const getUserImage = (user?: CorrespondenceUser) => {
   const path = user?.profile_picture || user?.avatar;
@@ -82,12 +78,18 @@ export const getMessageText = (message?: ThreadMessage | null) =>
 export const getLastMessage = (thread: CorrespondenceThread) =>
   thread.latest_message ?? thread.last_message ?? null;
 
+/** Unread messages for the employer (this app's user). */
+export const getUnreadCount = (thread: CorrespondenceThread) =>
+  thread.employer_unread_count ?? thread.unread_count ?? 0;
+
 /** The participant who isn't the current user (falls back to the first one). */
 export const getCounterpart = (
   thread: CorrespondenceThread,
   currentUserId?: number,
 ) => {
-  const participants = thread.participants ?? [];
+  const participants = thread.chat_with?.length
+    ? thread.chat_with
+    : (thread.participants ?? []);
   const other =
     participants.find((participant) => participant.user_id !== currentUserId) ??
     participants[0];
@@ -95,7 +97,7 @@ export const getCounterpart = (
   return participantToUser(other);
 };
 
-/** Participants may carry a nested `user` or flat `username`/`profile_picture`. */
+/** Participants may carry a nested `user` or flat name/picture fields. */
 const participantToUser = (
   participant?: ThreadParticipantRecord,
 ): CorrespondenceUser | undefined => {
@@ -104,7 +106,12 @@ const participantToUser = (
 
   return {
     id: participant.user_id,
+    // The API may pad names with spaces ("Ibrahim  Herith"); collapse them.
+    name: participant.full_name?.replace(/\s+/g, " ").trim() || undefined,
+    first_name: participant.first_name?.trim(),
+    last_name: participant.last_name?.trim(),
     username: participant.username,
+    email: participant.email,
     profile_picture: participant.profile_picture,
   };
 };
@@ -115,7 +122,9 @@ export const getParticipant = (
   userId?: number,
 ) =>
   participantToUser(
-    thread?.participants?.find((participant) => participant.user_id === userId),
+    [...(thread?.chat_with ?? []), ...(thread?.participants ?? [])].find(
+      (participant) => participant.user_id === userId,
+    ),
   );
 
 export const getJobTitle = (thread: CorrespondenceThread) =>

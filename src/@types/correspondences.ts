@@ -45,7 +45,11 @@ export type ThreadParticipantRecord = {
   user_id: number;
   role?: string;
   participant_type?: string;
+  first_name?: string;
+  last_name?: string;
+  full_name?: string;
   username?: string;
+  email?: string;
   profile_picture?: string | null;
   last_read_at?: string | null;
   user?: CorrespondenceUser;
@@ -89,9 +93,15 @@ export type CorrespondenceThread = {
     company?: { id?: number; name?: string; company_name?: string } | null;
   } | null;
   participants?: ThreadParticipantRecord[];
+  /** The other side of the conversation, as returned by the threads list. */
+  chat_with?: ThreadParticipantRecord[];
   latest_message?: ThreadMessage | null;
   last_message?: ThreadMessage | null;
   unread_count?: number;
+  /** Messages the employer hasn't read yet. */
+  employer_unread_count?: number;
+  /** Messages the applicant hasn't read yet. */
+  applicant_unread_count?: number;
   created_at?: string;
   updated_at?: string;
 };

@@ -24,6 +24,7 @@ import {
   getJobTitle,
   getLastMessage,
   getMessageText,
+  getUnreadCount,
   getUserName,
   sortThreads,
   toList,
@@ -55,7 +56,7 @@ const MessagesPage = () => {
     const query = search.trim().toLowerCase();
     const visible =
       filter === "unread"
-        ? threads.filter((thread) => (thread.unread_count ?? 0) > 0)
+        ? threads.filter((thread) => getUnreadCount(thread) > 0)
         : threads;
     if (!query) return visible;
 
