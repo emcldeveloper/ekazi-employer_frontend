@@ -11,12 +11,12 @@ const ProtectedRoutes = () => {
 
   useEffect(() => {
     if (!token) {
-      window.location.href = FRONTEND_URL;
+      window.location.replace(FRONTEND_URL);
       return;
     }
 
     if (!verified) {
-      window.location.href = `${FRONTEND_URL}/not-verified`;
+      window.location.replace(`${FRONTEND_URL}/not-verified`);
       return;
     }
 
@@ -26,9 +26,22 @@ const ProtectedRoutes = () => {
 
     if (!isLoading && !data) {
       localStorage.removeItem("token");
-      window.location.href = FRONTEND_URL;
+      window.location.replace(FRONTEND_URL);
     }
   }, [token, verified, isLoading, data]);
+
+  // The Back button can restore a page from the browser's memory without
+  // re-rendering it, so check the token again when that happens.
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && !localStorage.getItem("token")) {
+        window.location.replace(FRONTEND_URL);
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
 
   if (!token || !data) {
     return null;

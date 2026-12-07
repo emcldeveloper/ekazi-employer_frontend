@@ -31,7 +31,7 @@ export default function NewPage() {
 
     queryClient.clear();
 
-    window.location.href = FRONTEND_URL;
+    window.location.replace(FRONTEND_URL);
   };
 
   return (

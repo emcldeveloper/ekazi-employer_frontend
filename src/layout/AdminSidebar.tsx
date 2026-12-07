@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -16,6 +14,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  SidebarRail,
 } from "@/components/ui/sidebar";
 
 import {
@@ -73,7 +72,7 @@ const navItems: NavItem[] = [
     icon: Users,
   },
   {
-    title: "Freelacers",
+    title: "Freelancers",
     url: "/admin/freelancers",
     icon: Users2,
   },
@@ -104,6 +103,18 @@ const navItems: NavItem[] = [
   },
 ];
 
+// Navy admin palette for light mode, built from existing theme tokens. Dark mode
+// keeps the standard dark sidebar colors. Applied inside <Sidebar> so it also
+// reaches the mobile sheet, which is portaled.
+const adminSidebarTheme = [
+  "not-dark:[--sidebar:var(--chart-5)]",
+  "not-dark:[--sidebar-accent:var(--chart-3)]",
+  "not-dark:[--sidebar-border:var(--chart-3)]",
+  "not-dark:[--sidebar-foreground:var(--primary-foreground)]",
+  "not-dark:[--sidebar-accent-foreground:var(--primary-foreground)]",
+  "not-dark:[--sidebar-ring:var(--primary-foreground)]",
+].join(" ");
+
 export function AdminSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
@@ -127,99 +138,104 @@ export function AdminSidebar({
   };
 
   return (
-    <Sidebar collapsible="icon" variant="inset" {...props}>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link to="/dashboard">
-                <div className="flex size-20 items-center justify-center overflow-hidden rounded-lg ">
-                  <img src="/images/logo.png" alt="Logo" className="w-full" />
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
+    <Sidebar collapsible="icon" {...props}>
+      <div
+        className={`flex size-full min-h-0 flex-col bg-sidebar text-sidebar-foreground ${adminSidebarTheme}`}
+      >
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg" asChild>
+                <Link to="/admin/dashboard">
+                  <div className="flex size-16 items-center justify-center overflow-hidden rounded-lg ">
+                    <img src="/images/ekazi-white.png" alt="Logo" className="w-full" />
+                  </div>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
 
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => {
-                const Icon = item.icon;
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {navItems.map((item) => {
+                  const Icon = item.icon;
 
-                const isParentActive =
-                  isRouteActive(item.url) ||
-                  item.items?.some((subItem) => isRouteActive(subItem.url));
+                  const isParentActive =
+                    isRouteActive(item.url) ||
+                    item.items?.some((subItem) => isRouteActive(subItem.url));
 
-                // ITEMS WITH CHILDREN
-                if (item.items) {
-                  const isOpen = openMenus.includes(item.title);
+                  // ITEMS WITH CHILDREN
+                  if (item.items) {
+                    const isOpen = openMenus.includes(item.title);
 
+                    return (
+                      <SidebarMenuItem key={item.title}>
+                        <SidebarMenuButton
+                          onClick={() => toggleMenu(item.title)}
+                          isActive={isParentActive}
+                          className="cursor-pointer"
+                        >
+                          <Icon />
+
+                          <span className="flex-1">{item.title}</span>
+
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </SidebarMenuButton>
+
+                        {isOpen && (
+                          <SidebarMenuSub>
+                            {item.items.map((subItem) => {
+                              const isSubActive =
+                                location.pathname === subItem.url;
+
+                              return (
+                                <SidebarMenuSubItem key={subItem.title}>
+                                  <SidebarMenuSubButton
+                                    asChild
+                                    isActive={isSubActive}
+                                  >
+                                    <Link to={subItem.url}>
+                                      <span>{subItem.title}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        )}
+                      </SidebarMenuItem>
+                    );
+                  }
+
+                  // NORMAL NAV ITEM
                   return (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        onClick={() => toggleMenu(item.title)}
-                        isActive={isParentActive}
-                        className="cursor-pointer"
-                      >
-                        <Icon />
-
-                        <span className="flex-1">{item.title}</span>
-
-                        <ChevronDown
-                          className={`h-4 w-4 transition-transform ${
-                            isOpen ? "rotate-180" : ""
-                          }`}
-                        />
+                      <SidebarMenuButton asChild isActive={isParentActive}>
+                        <Link to={item.url}>
+                          <Icon />
+                          <span>{item.title}</span>
+                        </Link>
                       </SidebarMenuButton>
-
-                      {isOpen && (
-                        <SidebarMenuSub>
-                          {item.items.map((subItem) => {
-                            const isSubActive =
-                              location.pathname === subItem.url;
-
-                            return (
-                              <SidebarMenuSubItem key={subItem.title}>
-                                <SidebarMenuSubButton
-                                  asChild
-                                  isActive={isSubActive}
-                                >
-                                  <Link to={subItem.url}>
-                                    <span>{subItem.title}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            );
-                          })}
-                        </SidebarMenuSub>
-                      )}
                     </SidebarMenuItem>
                   );
-                }
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
 
-                // NORMAL NAV ITEM
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={isParentActive}>
-                      <Link to={item.url}>
-                        <Icon />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      <SidebarFooter>
-        <NavUser />
-      </SidebarFooter>
+        <SidebarFooter>
+          <NavUser />
+        </SidebarFooter>
+      </div>
+      <SidebarRail />
     </Sidebar>
   );
 }
