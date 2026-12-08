@@ -1,4 +1,4 @@
-import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
   Card,
@@ -21,30 +21,21 @@ interface JobseekersChartProps {
   jobseekerProfiles: JobseekerProfile[];
 }
 
-// const chartData = [
-//   { month: "January", completed: 186, uncompleted: 80 },
-//   { month: "February", completed: 305, uncompleted: 200 },
-//   { month: "March", completed: 237, uncompleted: 120 },
-//   { month: "April", completed: 73, uncompleted: 190 },
-//   { month: "May", completed: 209, uncompleted: 130 },
-//   { month: "June", completed: 214, uncompleted: 140 },
-//   { month: "July", completed: 186, uncompleted: 80 },
-//   { month: "August", completed: 305, uncompleted: 200 },
-//   { month: "September", completed: 237, uncompleted: 120 },
-//   { month: "October", completed: 73, uncompleted: 190 },
-//   { month: "November", completed: 209, uncompleted: 130 },
-//   { month: "December", completed: 214, uncompleted: 140 },
-// ];
+// One hue per theme, blended into the card: the more complete the profile,
+// the stronger the color.
+const rangeColor = (strength: number) => ({
+  light: `color-mix(in oklab, var(--chart-5) ${strength}%, var(--card))`,
+  dark: `color-mix(in oklab, var(--chart-1) ${strength}%, var(--card))`,
+});
 
+// Recharts sorts legend and tooltip items by key, so keys are numbered in order.
 const chartConfig = {
-  completed: {
-    label: "Completed",
-    color: "var(--chart-1)",
-  },
-  uncompleted: {
-    label: "Uncompleted",
-    color: "var(--chart-5)",
-  },
+  range1: { label: "0-20%", theme: rangeColor(25) },
+  range2: { label: "21-40%", theme: rangeColor(40) },
+  range3: { label: "41-60%", theme: rangeColor(55) },
+  range4: { label: "61-80%", theme: rangeColor(70) },
+  range5: { label: "81-99%", theme: rangeColor(85) },
+  range6: { label: "100%", theme: rangeColor(100) },
 } satisfies ChartConfig;
 
 export function JobseekersChart({
@@ -52,19 +43,25 @@ export function JobseekersChart({
 }: JobseekersChartProps) {
   const chartData = jobseekerProfiles.map((item) => ({
     month: item.period,
-    completed: Number(item.complete),
-    uncompleted: Number(item.uncomplete),
+    range1: Number(item.ranges?.["0-20"] ?? 0),
+    range2: Number(item.ranges?.["21-40"] ?? 0),
+    range3: Number(item.ranges?.["41-60"] ?? 0),
+    range4: Number(item.ranges?.["61-80"] ?? 0),
+    range5: Number(item.ranges?.["81-99"] ?? 0),
+    range6: Number(item.complete),
   }));
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Job Seekers Overview</CardTitle>
-        <CardDescription>Job seekers registration statistics</CardDescription>
+        <CardDescription>
+          Monthly registrations by profile completion
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>
-          <LineChart
+          <BarChart
             accessibilityLayer
             data={chartData}
             margin={{
@@ -86,26 +83,15 @@ export function JobseekersChart({
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
             <ChartLegend content={<ChartLegendContent />} />
 
-            <Line
-              dataKey="completed"
-              type="monotone"
-              stroke="var(--color-completed)"
-              strokeWidth={2}
-              dot={{
-                fill: "var(--color-completed)",
-              }}
-            />
-
-            <Line
-              dataKey="uncompleted"
-              type="monotone"
-              stroke="var(--color-uncompleted)"
-              strokeWidth={2}
-              dot={{
-                fill: "var(--color-uncompleted)",
-              }}
-            />
-          </LineChart>
+            {Object.keys(chartConfig).map((key) => (
+              <Bar
+                key={key}
+                dataKey={key}
+                stackId="profiles"
+                fill={`var(--color-${key})`}
+              />
+            ))}
+          </BarChart>
         </ChartContainer>
       </CardContent>
     </Card>

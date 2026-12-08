@@ -9,50 +9,39 @@ import {
 } from "@/components/ui/card";
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import type { UserDistribution } from "@/@types/admin-dashboard";
 
-export const description = "A pie chart with a label";
+interface SystemUsersChartProps {
+  userDistribution?: UserDistribution[];
+}
 
-const chartData = [
-  { browser: "jobseekers", users: 275, fill: "var(--color-jobseekers)" },
-  { browser: "employers", users: 200, fill: "var(--color-employers)" },
-  { browser: "recruiters", users: 187, fill: "var(--color-recruiters)" },
-  { browser: "freelancers", users: 173, fill: "var(--color-freelancers)" },
-  { browser: "admins", users: 90, fill: "var(--color-admins)" },
-];
+const chartConfig = {} satisfies ChartConfig;
 
-const chartConfig = {
-  users: {
-    label: "Users",
-  },
-  jobseekers: {
-    label: "JobSeekers",
-    color: "var(--chart-1)",
-  },
-  employers: {
-    label: "Employers",
-    color: "var(--chart-2)",
-  },
-  recruiters: {
-    label: "Recruiters",
-    color: "var(--chart-3)",
-  },
-  freelancers: {
-    label: "Freelancers",
-    color: "var(--chart-4)",
-  },
-  admins: {
-    label: "Admins",
-    color: "var(--chart-5)",
-  },
-} satisfies ChartConfig;
+// Keyed by the names the API returns. The two largest groups sit next to each
+// other, so they get clearly different shades.
+const userColors: Record<string, string> = {
+  "Job Seekers": "var(--chart-1)",
+  Employers: "var(--chart-4)",
+  Recruiters: "var(--chart-2)",
+  Freelancers: "var(--chart-3)",
+  Administrators: "var(--chart-5)",
+};
 
-export function SystemUsersChart() {
+export function SystemUsersChart({
+  userDistribution = [],
+}: SystemUsersChartProps) {
+  const chartData = userDistribution
+    .map((item) => ({
+      name: item.name,
+      users: Number(item.value),
+      fill: userColors[item.name] ?? "var(--muted-foreground)",
+    }))
+    .sort((a, b) => b.users - a.users);
+
   return (
     <Card className="flex flex-col">
       <CardHeader className="items-center pb-0">
@@ -62,14 +51,34 @@ export function SystemUsersChart() {
       <CardContent className="flex-1 pb-0">
         <ChartContainer
           config={chartConfig}
-          className="mx-auto aspect-square max-h-62.5 pb-0 [&_.recharts-pie-label-text]:fill-foreground"
+          className="mx-auto aspect-square max-h-62.5 pb-0"
         >
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-            <Pie data={chartData} dataKey="users" label nameKey="browser" />
-            <ChartLegend content={<ChartLegendContent />} />
+            <Pie
+              data={chartData}
+              dataKey="users"
+              nameKey="name"
+              stroke="var(--card)"
+            />
           </PieChart>
         </ChartContainer>
+
+        {/* Counts live here because labels on the tiny slices would overlap */}
+        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-2 pt-3 text-xs">
+          {chartData.map((item) => (
+            <li key={item.name} className="flex items-center gap-1.5">
+              <span
+                className="size-2 shrink-0 rounded-[2px]"
+                style={{ backgroundColor: item.fill }}
+              />
+              <span className="text-muted-foreground">{item.name}</span>
+              <span className="font-medium tabular-nums">
+                {item.users.toLocaleString()}
+              </span>
+            </li>
+          ))}
+        </ul>
       </CardContent>
     </Card>
   );

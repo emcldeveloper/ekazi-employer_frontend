@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 import type { Jobseeker, JobseekerFilters } from "@/@types/jobseekers";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useAdminDashboard } from "@/hooks/admin";
 import { useJobseekers } from "@/hooks/jobseekers";
 import {
   InputGroup,
@@ -28,7 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Spinner } from "@/components/ui/spinner";
-import { capitalizeText } from "@/utils/helpers";
+import { capitalizeText, formatNumber } from "@/utils/helpers";
 import { DataPagination } from "@/components/data-pagination";
 import AdminViewJobseeker from "./components/AdminViewJobseeker";
 
@@ -50,8 +51,18 @@ const AdminJobseekersPage = () => {
     education_level_id: filters.educationLevelId,
   });
 
+  const { data: dashboardData } = useAdminDashboard();
+
   //
   const jobseekers = jobseekersData?.data ?? [];
+
+  // statistics cards data
+  const statistics = dashboardData?.data?.statistics;
+  const verifiedJobseekers = Number(statistics?.verifiedJobSeekerCount ?? 0);
+  const nonVerifiedJobseekers = Number(
+    statistics?.nonVerifiedJobSeekerCount ?? 0,
+  );
+  const allJobseekers = verifiedJobseekers + nonVerifiedJobseekers;
 
   const hasFilters =
     !!filters.position ||
@@ -76,7 +87,9 @@ const AdminJobseekersPage = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">All</h3>
-              <p className="mt-1 text-3xl font-bold">0</p>
+              <p className="mt-1 text-3xl font-bold">
+                {formatNumber(allJobseekers)}
+              </p>
             </div>
 
             <div className="rounded-lg bg-blue-100 p-3 text-blue-600">
@@ -102,7 +115,9 @@ const AdminJobseekersPage = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Verified</h3>
-              <p className="mt-1 text-3xl font-bold">0</p>
+              <p className="mt-1 text-3xl font-bold">
+                {formatNumber(verifiedJobseekers)}
+              </p>
             </div>
 
             <div className="rounded-lg bg-green-100 p-3 text-green-600">
@@ -115,7 +130,9 @@ const AdminJobseekersPage = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Non Verified</h3>
-              <p className="mt-1 text-3xl font-bold">0</p>
+              <p className="mt-1 text-3xl font-bold">
+                {formatNumber(nonVerifiedJobseekers)}
+              </p>
             </div>
 
             <div className="rounded-lg bg-red-100 p-3 text-red-600">

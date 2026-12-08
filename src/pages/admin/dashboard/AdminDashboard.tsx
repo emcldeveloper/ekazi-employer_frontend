@@ -5,6 +5,7 @@ import {
   Building2,
   CircleUser,
   UserCheck,
+  UserX,
   Users,
   Users2,
 } from "lucide-react";
@@ -21,6 +22,7 @@ const AdminDashboard = () => {
   const jobseekerProfiles = dashboardData?.data?.applicantProfile ?? [];
   const monthlyJobs = dashboardData?.data?.jobsByMonth ?? [];
   const jobsByStage = dashboardData?.data?.jobsByStage ?? [];
+  const userDistribution = dashboardData?.data?.userDistribution ?? [];
   const statistics = dashboardData?.data?.statistics;
 
   // statistics cards data
@@ -32,6 +34,13 @@ const AdminDashboard = () => {
     Number(statistics?.verifiedJobSeekerCount ?? 0) +
     Number(statistics?.nonVerifiedJobSeekerCount ?? 0);
 
+  const recruiters = Number(statistics?.recruiterCount ?? 0);
+  const freelancers = Number(statistics?.freelancerCount ?? 0);
+  const jobs = Number(statistics?.totalJobs ?? 0);
+  const applications = Number(statistics?.totalApplications ?? 0);
+  const nonUserApplications = Number(
+    statistics?.totalNonUserApplications ?? 0,
+  );
   const admins = Number(statistics?.adminCount ?? 0);
 
   return (
@@ -57,7 +66,7 @@ const AdminDashboard = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Recruiters</h3>
-              <p className="mt-1 text-2xl font-bold">{formatNumber(0)}</p>
+              <p className="mt-1 text-2xl font-bold">{formatNumber(recruiters)}</p>
             </div>
 
             <div className="rounded-lg bg-green-100 p-3 text-green-600">
@@ -85,7 +94,7 @@ const AdminDashboard = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Freelancers</h3>
-              <p className="mt-1 text-2xl font-bold">{formatNumber(0)}</p>
+              <p className="mt-1 text-2xl font-bold">{formatNumber(freelancers)}</p>
             </div>
 
             <div className="rounded-lg bg-yellow-100 p-3 text-yellow-600">
@@ -98,7 +107,7 @@ const AdminDashboard = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Jobs</h3>
-              <p className="mt-1 text-2xl font-bold">{formatNumber(0)}</p>
+              <p className="mt-1 text-2xl font-bold">{formatNumber(jobs)}</p>
             </div>
 
             <div className="rounded-lg bg-yellow-100 p-3 text-yellow-600">
@@ -111,7 +120,7 @@ const AdminDashboard = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Applications</h3>
-              <p className="mt-1 text-2xl font-bold">{formatNumber(0)}</p>
+              <p className="mt-1 text-2xl font-bold">{formatNumber(applications)}</p>
             </div>
 
             <div className="rounded-lg bg-orange-100 p-3 text-orange-600">
@@ -123,8 +132,25 @@ const AdminDashboard = () => {
         <Card>
           <CardContent className="flex items-center justify-between">
             <div>
+              <h3 className="text-sm text-muted-foreground">
+                Non-User Applications
+              </h3>
+              <p className="mt-1 text-2xl font-bold">
+                {formatNumber(nonUserApplications)}
+              </p>
+            </div>
+
+            <div className="rounded-lg bg-orange-100 p-3 text-orange-600">
+              <UserX size={16} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex items-center justify-between">
+            <div>
               <h3 className="text-sm text-muted-foreground">Admins</h3>
-              <p className="mt-1 text-2xl font-bold">{admins}</p>
+              <p className="mt-1 text-2xl font-bold">{formatNumber(admins)}</p>
             </div>
 
             <div className="rounded-lg bg-orange-100 p-3 text-orange-600">
@@ -137,7 +163,7 @@ const AdminDashboard = () => {
       {/* charts */}
       <div className="grid auto-rows-min gap-4 md:grid-cols-2">
         <JobseekersChart jobseekerProfiles={jobseekerProfiles} />
-        <SystemUsersChart />
+        <SystemUsersChart userDistribution={userDistribution} />
         <JobsChart monthlyJobs={monthlyJobs} />
         <JobStagesChart jobsByStage={jobsByStage} />
       </div>
