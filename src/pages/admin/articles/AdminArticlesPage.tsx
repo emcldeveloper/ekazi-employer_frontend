@@ -1,20 +1,18 @@
 import { useState } from "react";
 import {
-  BriefcaseBusiness,
   CircleCheck,
-  CircleCheckBig,
-  CircleX,
+  FilePenLine,
+  Newspaper,
+  PencilLine,
+  PlusIcon,
   Search,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataPagination } from "@/components/data-pagination";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   InputGroup,
   InputGroupAddon,
@@ -23,188 +21,233 @@ import {
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-interface Recruiter {
-  id: string;
-  company: string;
-  activeJobs: number;
-  status: string;
-  featured: boolean;
-}
+import { useArticles } from "@/hooks/articles";
+import { useDebounce } from "@/hooks/useDebounce";
+import { getErrorMessage } from "@/utils/axios-helpers";
+import { capitalizeText, formatDate, formatNumber } from "@/utils/helpers";
+import DeleteArticle from "./components/DeleteArticle";
 
 const AdminArticlesPage = () => {
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [featuredFilter, setFeaturedFilter] = useState("All");
+  const [status, setStatus] = useState("all");
 
-  const recruiters: Recruiter[] = [];
+  const debouncedSearch = useDebounce(search, 500);
+
+  const { data, isLoading, error } = useArticles({
+    page,
+    limit: perPage,
+    search: debouncedSearch,
+    status: status === "all" ? "" : status,
+  });
+
+  // The API has no statistics, so read the totals from single-row lists
+  const { data: all } = useArticles({ limit: 1, status: "" });
+  const { data: published } = useArticles({ limit: 1, status: "published" });
+  const { data: drafts } = useArticles({ limit: 1, status: "draft" });
+
+  const articles = data?.data ?? [];
+
+  const stats = [
+    {
+      title: "All",
+      value: all?.pagination.total,
+      icon: Newspaper,
+      color: "bg-blue-100 text-blue-600",
+    },
+    {
+      title: "Published",
+      value: published?.pagination.total,
+      icon: CircleCheck,
+      color: "bg-green-100 text-green-600",
+    },
+    {
+      title: "Drafts",
+      value: drafts?.pagination.total,
+      icon: FilePenLine,
+      color: "bg-yellow-100 text-yellow-600",
+    },
+  ];
+
+  const handleDeleted = () => {
+    // Step back when the last row of a page is removed
+    if (articles.length === 1 && page > 1) setPage(page - 1);
+  };
+
   return (
     <div className="space-y-4">
-      <div className="sm:w-2/3">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-2xl font-bold">Articles</h2>
+
+        <Button asChild>
+          <Link to="/admin/articles/create">
+            <PlusIcon /> Add Article
+          </Link>
+        </Button>
       </div>
 
-      {/* stats */}
-      <div className="grid gap-2 grid-cols-2 md:grid-cols-4">
-        <Card>
-          <CardContent className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm text-muted-foreground">All</h3>
-              <p className="mt-1 text-3xl font-bold">0</p>
-            </div>
+      <div className="grid grid-cols-3 gap-2">
+        {stats.map((stat) => (
+          <Card key={stat.title}>
+            <CardContent>
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm text-muted-foreground">
+                    {stat.title}
+                  </h3>
+                  <p className="mt-1 text-3xl font-bold">{stat.value ?? "-"}</p>
+                </div>
 
-            <div className="rounded-lg bg-blue-100 p-3 text-blue-600">
-              <BriefcaseBusiness size={16} />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm text-muted-foreground">Active</h3>
-              <p className="mt-1 text-3xl font-bold">0</p>
-            </div>
-
-            <div className="rounded-lg bg-green-100 p-3 text-green-600">
-              <CircleCheckBig size={16} />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm text-muted-foreground">Published</h3>
-              <p className="mt-1 text-3xl font-bold">0</p>
-            </div>
-
-            <div className="rounded-lg bg-red-100 p-3 text-red-600">
-              <CircleCheck size={16} />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm text-muted-foreground">Unpublished</h3>
-              <p className="mt-1 text-3xl font-bold">0</p>
-            </div>
-
-            <div className="rounded-lg bg-yellow-100 p-3 text-yellow-600">
-              <CircleX size={16} />
-            </div>
-          </CardContent>
-        </Card>
+                <div className={`hidden rounded-lg p-3 sm:block ${stat.color}`}>
+                  <stat.icon size={16} aria-hidden="true" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <Card>
-        <CardContent className="space-y-4">
-          {/* Search & Filters */}
-          <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-            <InputGroup className="max-w-md">
-              <InputGroupInput
-                placeholder="Search recruiter..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
+              <div className="w-full max-w-md">
+                <InputGroup>
+                  <InputGroupInput
+                    placeholder="Search articles..."
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setPage(1);
+                    }}
+                  />
+                  <InputGroupAddon>
+                    <Search />
+                  </InputGroupAddon>
+                </InputGroup>
+              </div>
 
-              <InputGroupAddon>
-                <Search className="h-4 w-4" />
-              </InputGroupAddon>
-            </InputGroup>
-
-            <div className="flex flex-col gap-2 sm:flex-row">
-              {/* Status Filter */}
               <Select
-                value={statusFilter}
-                onValueChange={(value) => setStatusFilter(value)}
+                value={status}
+                onValueChange={(value) => {
+                  setStatus(value);
+                  setPage(1);
+                }}
               >
-                <SelectTrigger className="w-full sm:w-48">
-                  <SelectValue placeholder="Filter status" />
+                <SelectTrigger aria-label="Filter by status">
+                  <SelectValue />
                 </SelectTrigger>
-
                 <SelectContent>
-                  <SelectGroup>
-                    <SelectLabel>Status</SelectLabel>
-
-                    <SelectItem value="All">All Status</SelectItem>
-                    <SelectItem value="Active">Active</SelectItem>
-                    <SelectItem value="Not Active">Not Active</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-
-              {/* Featured Filter */}
-              <Select
-                value={featuredFilter}
-                onValueChange={(value) => setFeaturedFilter(value)}
-              >
-                <SelectTrigger className="w-full sm:w-48">
-                  <SelectValue placeholder="Featured" />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectLabel>Featured</SelectLabel>
-
-                    <SelectItem value="All">All</SelectItem>
-                    <SelectItem value="Yes">Yes</SelectItem>
-                    <SelectItem value="No">No</SelectItem>
-                  </SelectGroup>
+                  <SelectItem value="all">All Statuses</SelectItem>
+                  <SelectItem value="published">Published</SelectItem>
+                  <SelectItem value="draft">Draft</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-          </div>
 
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Article</TableHead>
-                <TableHead>Views</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Featured</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Article</TableHead>
+                  <TableHead>Views</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Published</TableHead>
+                  <TableHead>
+                    <div className="text-right">Actions</div>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
 
-            <TableBody>
-              {recruiters.length > 0 ? (
-                recruiters.map((employer) => (
-                  <TableRow key={employer.id}>
-                    <TableCell className="font-medium">
-                      {employer.company}
-                    </TableCell>
-
-                    <TableCell>{employer.activeJobs}</TableCell>
-
-                    <TableCell>{employer.status}</TableCell>
-
-                    <TableCell>{employer.featured ? "Yes" : "No"}</TableCell>
-
-                    <TableCell className="text-right">
-                      <Button variant="link">View</Button>
+              <TableBody>
+                {articles.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5}>
+                      <div className="flex h-32 items-center justify-center text-muted-foreground">
+                        {isLoading ? (
+                          <Spinner />
+                        ) : error ? (
+                          getErrorMessage(error)
+                        ) : (
+                          "No articles found."
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center h-30">
-                    No articles found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                ) : (
+                  articles.map((article) => (
+                    <TableRow key={article.id}>
+                      <TableCell>
+                        <p
+                          className="max-w-md truncate font-medium"
+                          title={article.title}
+                        >
+                          {article.title}
+                        </p>
+                      </TableCell>
+                      <TableCell>
+                        {formatNumber(Number(article.views))}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            article.status === "published"
+                              ? "default"
+                              : "secondary"
+                          }
+                        >
+                          {capitalizeText(article.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {formatDate(article.published_at) || "-"}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button size="sm" variant="secondary" asChild>
+                            <Link
+                              to={`/admin/articles/${article.id}/edit`}
+                              aria-label={`Edit ${article.title}`}
+                            >
+                              <PencilLine />
+                            </Link>
+                          </Button>
+                          <DeleteArticle
+                            article={article}
+                            onDeleted={handleDeleted}
+                          />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+
+            {data && articles.length > 0 && (
+              <DataPagination
+                page={data.pagination.page}
+                perPage={data.pagination.per_page}
+                totalPages={data.pagination.total_pages}
+                onPageChange={setPage}
+                onPerPageChange={setPerPage}
+              />
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

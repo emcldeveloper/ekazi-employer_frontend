@@ -40,6 +40,8 @@ import AdminFreelancersPage from "./pages/admin/freelancers/AdminFreelancersPage
 import AdminApplicantsPage from "./pages/admin/applicants/AdminApplicantsPage";
 import AdminJobsPage from "./pages/admin/jobs/AdminJobsPage";
 import AdminArticlesPage from "./pages/admin/articles/AdminArticlesPage";
+import CreateArticle from "./pages/admin/articles/CreateArticle";
+import UpdateArticle from "./pages/admin/articles/UpdateArticle";
 import AdminSubscriptionsPage from "./pages/admin/subscriptions/AdminSubscriptionsPage";
 import AdminSettingsPage from "./pages/admin/settings/AdminSettingsPage";
 import AdminReportsPage from "./pages/admin/reports/AdminReportsPage";
@@ -365,6 +367,11 @@ const App = () => {
                       <Route path="jobs" element={<AdminJobsPage />} />
 
                       <Route path="articles" element={<AdminArticlesPage />} />
+                      <Route path="articles/create" element={<CreateArticle />} />
+                      <Route
+                        path="articles/:id/edit"
+                        element={<UpdateArticle />}
+                      />
                       <Route
                         path="subscriptions"
                         element={<AdminSubscriptionsPage />}
