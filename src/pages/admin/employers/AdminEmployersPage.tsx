@@ -89,7 +89,9 @@ const AdminEmployersPage = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Featured</h3>
-              <p className="mt-1 text-2xl font-bold">{0}</p>
+              <p className="mt-1 text-2xl font-bold">
+                {statistics?.total_featured_clients ?? 0}
+              </p>
             </div>
 
             <div className="rounded-lg bg-yellow-100 p-3 text-yellow-600">

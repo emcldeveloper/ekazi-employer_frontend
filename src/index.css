@@ -131,6 +131,8 @@
 @theme inline {
   --color-Blue: #1756a5;
   --color-Orange: #d36415;
+  --color-DarkBlue: #263d69;
+  /* --color-DarkBlue: #14243a; */
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

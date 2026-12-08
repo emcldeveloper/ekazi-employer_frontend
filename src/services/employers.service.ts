@@ -8,10 +8,10 @@ export const employersList = async (
 ) => {
   const res = await api.get("/admin/employers", {
     params: {
-      search,
+      search: search || undefined,
       page,
       limit,
-      featured,
+      featured: featured || undefined,
     },
   });
   return res.data;

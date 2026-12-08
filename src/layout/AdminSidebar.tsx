@@ -103,11 +103,10 @@ const navItems: NavItem[] = [
   },
 ];
 
-// Navy admin palette for light mode, built from existing theme tokens. Dark mode
+// Light-mode colors that go on the DarkBlue sidebar background. Dark mode
 // keeps the standard dark sidebar colors. Applied inside <Sidebar> so it also
 // reaches the mobile sheet, which is portaled.
 const adminSidebarTheme = [
-  "not-dark:[--sidebar:var(--chart-5)]",
   "not-dark:[--sidebar-accent:var(--chart-3)]",
   "not-dark:[--sidebar-border:var(--chart-3)]",
   "not-dark:[--sidebar-foreground:var(--primary-foreground)]",
@@ -140,15 +139,19 @@ export function AdminSidebar({
   return (
     <Sidebar collapsible="icon" {...props}>
       <div
-        className={`flex size-full min-h-0 flex-col bg-sidebar text-sidebar-foreground ${adminSidebarTheme}`}
+        className={`flex size-full min-h-0 flex-col bg-DarkBlue text-sidebar-foreground dark:bg-sidebar ${adminSidebarTheme}`}
       >
         <SidebarHeader>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton size="lg" asChild>
                 <Link to="/admin/dashboard">
-                  <div className="flex size-16 items-center justify-center overflow-hidden rounded-lg ">
-                    <img src="/images/ekazi-white.png" alt="Logo" className="w-full" />
+                  <div className="flex size-20 items-center justify-center overflow-hidden rounded-lg ">
+                    <img
+                      src="/images/ekazi-white.png"
+                      alt="Logo"
+                      className="w-full"
+                    />
                   </div>
                 </Link>
               </SidebarMenuButton>

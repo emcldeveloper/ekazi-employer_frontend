@@ -35,10 +35,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 
-import type { Employer } from "@/@types/employers";
 import { DataPagination } from "@/components/data-pagination";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useRecruiters } from "@/hooks/recruiters";
+import type { Employer } from "@/@types/employers";
 
 const AdminRecruitersPage = () => {
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ const AdminRecruitersPage = () => {
     featuredFilter,
   );
 
-  const employers = recruitersData?.data ?? [];
+  const recruiters = recruitersData?.data ?? [];
   const statistics = recruitersData?.statistics;
 
   return (
@@ -87,7 +87,9 @@ const AdminRecruitersPage = () => {
           <CardContent className="flex items-center justify-between">
             <div>
               <h3 className="text-sm text-muted-foreground">Featured</h3>
-              <p className="mt-1 text-2xl font-bold">{0}</p>
+              <p className="mt-1 text-2xl font-bold">
+                {statistics?.total_featured_clients}
+              </p>
             </div>
 
             <div className="rounded-lg bg-yellow-100 p-3 text-yellow-600">
@@ -133,7 +135,7 @@ const AdminRecruitersPage = () => {
           <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <InputGroup className="max-w-md">
               <InputGroupInput
-                placeholder="Search employer..."
+                placeholder="Search recruiter..."
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -191,19 +193,19 @@ const AdminRecruitersPage = () => {
                     <Spinner className="size-8" />
                   </TableCell>
                 </TableRow>
-              ) : employers.length > 0 ? (
-                employers.map((employer: Employer) => (
-                  <TableRow key={employer.id}>
+              ) : recruiters.length > 0 ? (
+                recruiters.map((recruiter: Employer) => (
+                  <TableRow key={recruiter.id}>
                     <TableCell className="max-w-50 truncate">
-                      {employer.name}
+                      {recruiter.name}
                     </TableCell>
 
                     <TableCell className="max-w-50 truncate">
-                      {employer.business}
+                      {recruiter.business}
                     </TableCell>
 
                     <TableCell>
-                      {employer.is_verified ? (
+                      {recruiter.is_verified ? (
                         <Badge className="bg-green-100 text-green-700 hover:bg-green-100">
                           Verified
                         </Badge>
@@ -215,7 +217,7 @@ const AdminRecruitersPage = () => {
                     </TableCell>
 
                     <TableCell>
-                      {employer.featured ? (
+                      {recruiter.featured ? (
                         <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-100">
                           Featured
                         </Badge>
@@ -226,13 +228,13 @@ const AdminRecruitersPage = () => {
                       )}
                     </TableCell>
 
-                    <TableCell>{employer.total_jobs}</TableCell>
+                    <TableCell>{recruiter.total_jobs}</TableCell>
 
                     <TableCell className="text-right">
                       <Button
                         variant="link"
                         onClick={() =>
-                          navigate(`/admin/recruiters/${employer.id}`)
+                          navigate(`/admin/recruiters/${recruiter.id}`)
                         }
                       >
                         View
@@ -243,7 +245,7 @@ const AdminRecruitersPage = () => {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center h-30">
-                    No employers found.
+                    No recruiters found.
                   </TableCell>
                 </TableRow>
               )}
@@ -251,7 +253,7 @@ const AdminRecruitersPage = () => {
           </Table>
 
           {/* pagination */}
-          {employers.length > 0 && (
+          {recruiters.length > 0 && (
             <DataPagination
               page={recruitersData?.page}
               perPage={recruitersData?.limit}

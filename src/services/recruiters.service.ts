@@ -8,10 +8,10 @@ export const getRecruiters = async (
 ) => {
   const res = await api.get("/admin/recruiters", {
     params: {
-      search,
+      search: search || undefined,
       page,
       limit,
-      featured,
+      featured: featured || undefined,
     },
   });
   return res.data;

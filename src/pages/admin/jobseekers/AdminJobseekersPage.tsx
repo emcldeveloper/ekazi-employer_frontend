@@ -29,7 +29,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Spinner } from "@/components/ui/spinner";
-import { capitalizeText, formatNumber } from "@/utils/helpers";
+import { capitalizeText, formatDate, formatNumber } from "@/utils/helpers";
 import { DataPagination } from "@/components/data-pagination";
 import AdminViewJobseeker from "./components/AdminViewJobseeker";
 
@@ -183,13 +183,14 @@ const AdminJobseekersPage = () => {
                 <TableHead>Full Name</TableHead>
                 <TableHead>Latest Position</TableHead>
                 <TableHead>Profile (%)</TableHead>
+                <TableHead>Created At</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32">
+                  <TableCell colSpan={5} className="h-32">
                     <div className="flex items-center justify-center">
                       <Spinner className="size-8" />
                     </div>
@@ -198,7 +199,7 @@ const AdminJobseekersPage = () => {
               ) : jobseekers.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={5}
                     className="h-24 text-center text-muted-foreground"
                   >
                     No job seekers found.
@@ -221,6 +222,8 @@ const AdminJobseekersPage = () => {
                     <TableCell>
                       {candidate.profile_completion?.total_percentage ?? "-"}
                     </TableCell>
+
+                    <TableCell>{formatDate(candidate.created_at) || "-"}</TableCell>
 
                     <TableCell className="text-right">
                       <AdminViewJobseeker jobseekerId={candidate.id} />
