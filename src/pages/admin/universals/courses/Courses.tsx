@@ -30,11 +30,11 @@ const Courses = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: coursesData, isLoading } = useCourses(
-    debouncedSearch,
+  const { data: coursesData, isLoading } = useCourses({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const courses = coursesData?.data ?? [];
 
@@ -91,8 +91,8 @@ const Courses = () => {
                 </TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateCourse />
-                    <DeleteCourse />
+                    <UpdateCourse course={course} />
+                    <DeleteCourse id={course.id} />
                   </div>
                 </TableCell>
               </TableRow>

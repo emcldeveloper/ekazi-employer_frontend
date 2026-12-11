@@ -13,12 +13,32 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useDeleteCountry } from "@/hooks/universals";
+import { getErrorMessage } from "@/utils/axios-helpers";
+import { toast } from "sonner";
 
-const DeleteCountry = () => {
+interface DeleteCountryProps {
+  id: number;
+}
+
+const DeleteCountry = ({ id }: DeleteCountryProps) => {
+  const { mutate: removeCountry, isPending } = useDeleteCountry();
+
+  const handleDelete = () => {
+    removeCountry(id, {
+      onSuccess: (res) => {
+        toast.success(res?.message || "Country deleted");
+      },
+      onError: (err) => {
+        toast.error(getErrorMessage(err));
+      },
+    });
+  };
+
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="icon-sm">
+        <Button variant="destructive" size="icon-sm" disabled={isPending}>
           <Trash2Icon />
         </Button>
       </AlertDialogTrigger>
@@ -34,7 +54,9 @@ const DeleteCountry = () => {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
+          <AlertDialogAction variant="destructive" onClick={handleDelete}>
+            Delete
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

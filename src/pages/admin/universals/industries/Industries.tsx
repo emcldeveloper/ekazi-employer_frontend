@@ -30,11 +30,11 @@ const Industries = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: industriesData, isLoading } = useIndustries(
-    debouncedSearch,
+  const { data: industriesData, isLoading } = useIndustries({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const industries = industriesData?.data ?? [];
 
@@ -89,8 +89,8 @@ const Industries = () => {
                 <TableCell>{capitalizeText(industry.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateIndustry />
-                    <DeleteIndustry />
+                    <UpdateIndustry industry={industry} />
+                    <DeleteIndustry id={industry.id} />
                   </div>
                 </TableCell>
               </TableRow>

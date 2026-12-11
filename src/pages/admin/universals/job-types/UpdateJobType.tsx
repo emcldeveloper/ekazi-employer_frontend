@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { JobType } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import JobTypeForm from "./JobTypeForm";
 
-const UpdateJobType = () => {
+interface UpdateJobTypeProps {
+  jobType: JobType;
+}
+
+const UpdateJobType = ({ jobType }: UpdateJobTypeProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateJobType = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Job Type</DialogTitle>
         </DialogHeader>
-        <JobTypeForm />
+        <JobTypeForm jobType={jobType} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

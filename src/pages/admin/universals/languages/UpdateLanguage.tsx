@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Language } from "@/@types/language";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import LanguageForm from "./LanguageForm";
 
-const UpdateLanguage = () => {
+interface UpdateLanguageProps {
+  language: Language;
+}
+
+const UpdateLanguage = ({ language }: UpdateLanguageProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateLanguage = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Language</DialogTitle>
         </DialogHeader>
-        <LanguageForm />
+        <LanguageForm language={language} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

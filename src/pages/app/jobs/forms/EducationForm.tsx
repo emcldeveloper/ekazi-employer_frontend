@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { SearchSelect, SearchCreatableSelect } from "@/components/search-select";
+import {
+  SearchSelect,
+  SearchCreatableSelect,
+} from "@/components/search-select";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -76,7 +79,7 @@ const EducationForm = ({
     })) ?? [];
 
   // fetch courses
-  const { data: courses } = useCourses(courseSearch);
+  const { data: courses } = useCourses({ search: courseSearch });
   const courseOptions: OptionType[] =
     courses?.data?.map((course: Course) => ({
       value: course.id,
@@ -84,7 +87,7 @@ const EducationForm = ({
     })) ?? [];
 
   // fetch majors
-  const { data: majors } = useMajors(majorSearch);
+  const { data: majors } = useMajors({ search: majorSearch });
   const majorOptions: OptionType[] =
     majors?.data?.map((major: Major) => ({
       value: major.id,

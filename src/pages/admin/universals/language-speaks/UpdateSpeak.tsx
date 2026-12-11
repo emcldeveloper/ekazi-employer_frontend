@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { SkillLevel } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import SpeakForm from "./SpeakForm";
 
-const UpdateSpeak = () => {
+interface UpdateSpeakProps {
+  speak: SkillLevel;
+}
+
+const UpdateSpeak = ({ speak }: UpdateSpeakProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateSpeak = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Language Speak</DialogTitle>
         </DialogHeader>
-        <SpeakForm />
+        <SpeakForm speak={speak} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

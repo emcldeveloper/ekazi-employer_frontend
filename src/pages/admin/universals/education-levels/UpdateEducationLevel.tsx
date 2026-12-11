@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { EducationLevel } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import EducationLevelForm from "./EducationLevelForm";
 
-const UpdateEducationLevel = () => {
+interface UpdateEducationLevelProps {
+  educationLevel: EducationLevel;
+}
+
+const UpdateEducationLevel = ({ educationLevel }: UpdateEducationLevelProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateEducationLevel = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Education Level</DialogTitle>
         </DialogHeader>
-        <EducationLevelForm />
+        <EducationLevelForm educationLevel={educationLevel} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

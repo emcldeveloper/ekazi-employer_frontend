@@ -1,4 +1,4 @@
-import { getCountries } from "@/services/universal.service";
+import { getCountries } from "@/services/universals/countries.service";
 import { useQuery } from "@tanstack/react-query";
 
 export const useExperienceLevels = (search = "", page = 1, limit = 25) => {

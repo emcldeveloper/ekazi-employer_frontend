@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { College } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import InstitutionForm from "./InstitutionForm";
 
-const UpdateInstituion = () => {
+interface UpdateInstituionProps {
+  institution: College;
+}
+
+const UpdateInstituion = ({ institution }: UpdateInstituionProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateInstituion = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Institution</DialogTitle>
         </DialogHeader>
-        <InstitutionForm />
+        <InstitutionForm institution={institution} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

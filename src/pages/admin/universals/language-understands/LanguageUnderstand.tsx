@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useLanguageUnderstand } from "@/hooks/universals";
+import { useLanguageUnderstands } from "@/hooks/universals";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import CreateUnderstand from "./CreateUnderstand";
@@ -24,7 +24,7 @@ import { capitalizeText } from "@/utils/helpers";
 const LanguageUnderstand = () => {
   const [search, setSearch] = useState("");
 
-  const { data: understands, isLoading } = useLanguageUnderstand();
+  const { data: understands = [], isLoading } = useLanguageUnderstands();
 
   return (
     <div className="space-y-4">
@@ -74,8 +74,8 @@ const LanguageUnderstand = () => {
                 <TableCell>{capitalizeText(understand.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateUnderstand />
-                    <DeleteUnderstand />
+                    <UpdateUnderstand understand={understand} />
+                    <DeleteUnderstand id={understand.id} />
                   </div>
                 </TableCell>
               </TableRow>

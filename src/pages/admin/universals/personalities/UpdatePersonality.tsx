@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Personality } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import PersonalityForm from "./PersonalityForm";
 
-const UpdatePersonality = () => {
+interface UpdatePersonalityProps {
+  personality: Personality;
+}
+
+const UpdatePersonality = ({ personality }: UpdatePersonalityProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdatePersonality = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Personality</DialogTitle>
         </DialogHeader>
-        <PersonalityForm />
+        <PersonalityForm personality={personality} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

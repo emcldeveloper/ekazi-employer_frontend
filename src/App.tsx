@@ -69,6 +69,11 @@ import PositionLevels from "./pages/admin/universals/position-levels/PositionLev
 import JobTypes from "./pages/admin/universals/job-types/JobTypes";
 import ExperienceLevels from "./pages/admin/universals/experience-levels/ExperienceLevels";
 import SalaryRanges from "./pages/admin/universals/salary-ranges/SalaryRanges";
+import CompanySizes from "./pages/admin/universals/company-sizes/CompanySizes";
+import CompanyTypes from "./pages/admin/universals/company-types/CompanyTypes";
+import InterviewTypes from "./pages/admin/universals/interview-types/InterviewTypes";
+import ApplicationStages from "./pages/admin/universals/application-stages/ApplicationStages";
+import MetaKeywords from "./pages/admin/universals/meta-keywords/MetaKeywords";
 import EmployerDetails from "./pages/admin/employers/components/EmployerDetails";
 
 import NotVerifiedPage from "./pages/auth/NotVerifiedPage";
@@ -422,6 +427,26 @@ const App = () => {
                           element={<ExperienceLevels />}
                         />
                         <Route path="salary-ranges" element={<SalaryRanges />} />
+                        <Route
+                          path="company-sizes"
+                          element={<CompanySizes />}
+                        />
+                        <Route
+                          path="company-types"
+                          element={<CompanyTypes />}
+                        />
+                        <Route
+                          path="interview-types"
+                          element={<InterviewTypes />}
+                        />
+                        <Route
+                          path="application-stages"
+                          element={<ApplicationStages />}
+                        />
+                        <Route
+                          path="meta-keywords"
+                          element={<MetaKeywords />}
+                        />
                         <Route path="permissions" element={<Permissions />} />
                       </Route>
                     </Route>

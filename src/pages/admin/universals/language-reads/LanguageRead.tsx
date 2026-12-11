@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useLanguageRead } from "@/hooks/universals";
+import { useLanguageReads } from "@/hooks/universals";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import CreateRead from "./CreateRead";
@@ -24,7 +24,7 @@ import { capitalizeText } from "@/utils/helpers";
 const LanguageRead = () => {
   const [search, setSearch] = useState("");
 
-  const { data: reads, isLoading } = useLanguageRead();
+  const { data: reads = [], isLoading } = useLanguageReads();
 
   return (
     <div className="space-y-4">
@@ -74,8 +74,8 @@ const LanguageRead = () => {
                 <TableCell>{capitalizeText(read.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateRead />
-                    <DeleteRead />
+                    <UpdateRead read={read} />
+                    <DeleteRead id={read.id} />
                   </div>
                 </TableCell>
               </TableRow>

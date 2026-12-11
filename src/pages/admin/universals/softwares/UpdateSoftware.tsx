@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Software } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,9 +11,15 @@ import {
 import { PencilLine } from "lucide-react";
 import SoftwareForm from "./SoftwareForm";
 
-const UpdateSoftware = () => {
+interface UpdateSoftwareProps {
+  software: Software;
+}
+
+const UpdateSoftware = ({ software }: UpdateSoftwareProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -19,9 +27,9 @@ const UpdateSoftware = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Software</DialogTitle>
         </DialogHeader>
-        <SoftwareForm />
+        <SoftwareForm software={software} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

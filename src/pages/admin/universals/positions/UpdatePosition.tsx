@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Position } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import PositionForm from "./PositionForm";
 
-const UpdatePosition = () => {
+interface UpdatePositionProps {
+  position: Position;
+}
+
+const UpdatePosition = ({ position }: UpdatePositionProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdatePosition = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Position</DialogTitle>
         </DialogHeader>
-        <PositionForm />
+        <PositionForm position={position} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

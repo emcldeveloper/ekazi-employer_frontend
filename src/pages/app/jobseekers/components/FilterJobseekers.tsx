@@ -45,7 +45,7 @@ export function FilterJobseekers({ value, onApply }: FilterJobseekersProps) {
   const positionLevelOptions = toOptions(positionLevels);
 
   // fetch industries
-  const { data: industries } = useIndustries(industrySearch);
+  const { data: industries } = useIndustries({ search: industrySearch });
   const industryOptions = toOptions(industries?.data);
 
   // Fetch education levels

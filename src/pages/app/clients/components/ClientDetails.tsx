@@ -28,7 +28,7 @@ import { useClient, useClientJobs } from "@/hooks/clients";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { RecruiterClient } from "@/@types/clients";
 import type { Job } from "@/@types/job";
-import { BASE_URL } from "@/config/config";
+import { BASE_URL, DEFAULT_IMG, IMG_BASE } from "@/config/config";
 import { capitalizeText, formatDate } from "@/utils/helpers";
 import ApplicationsPipeline from "@/pages/admin/employers/components/ApplicationsPipeline";
 import UpdateClient from "./UpdateClient";
@@ -126,6 +126,12 @@ const ClientDetails = () => {
   const contactName = [client.first_name, client.middle_name, client.last_name]
     .filter(Boolean)
     .join(" ");
+  const primaryLogo = client?.logo
+    ? `${BASE_URL}/${client?.logo}`
+    : DEFAULT_IMG;
+  const secondaryLogo = client?.logo
+    ? `${IMG_BASE}/${client?.logo}`
+    : DEFAULT_IMG;
 
   return (
     <div className="space-y-4">
@@ -143,13 +149,20 @@ const ClientDetails = () => {
             <div className="flex flex-col gap-4 sm:flex-row sm:gap-10">
               <div className="w-30 shrink-0">
                 <img
-                  src={
-                    client.logo
-                      ? `${BASE_URL}/${client.logo}`
-                      : "/images/default-img.jpeg"
-                  }
+                  key={primaryLogo}
+                  src={primaryLogo}
                   alt={companyName || "Company Logo"}
-                  className="w-full"
+                  className="max-h-full max-w-full object-contain"
+                  onError={({ currentTarget: img }) => {
+                    const attempted = img.getAttribute("src");
+
+                    if (attempted === DEFAULT_IMG) return;
+
+                    img.src =
+                      attempted === primaryLogo && secondaryLogo !== primaryLogo
+                        ? secondaryLogo
+                        : DEFAULT_IMG;
+                  }}
                 />
               </div>
 

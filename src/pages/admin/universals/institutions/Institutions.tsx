@@ -30,11 +30,11 @@ const Institutions = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: collegesData, isLoading } = useColleges(
-    debouncedSearch,
+  const { data: collegesData, isLoading } = useColleges({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const colleges = collegesData?.data ?? [];
 
@@ -89,8 +89,8 @@ const Institutions = () => {
                 <TableCell>{capitalizeText(college.college_name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateInstituion />
-                    <DeleteInstitution />
+                    <UpdateInstituion institution={college} />
+                    <DeleteInstitution id={college.id} />
                   </div>
                 </TableCell>
               </TableRow>

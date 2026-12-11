@@ -1,23 +1,90 @@
-import { Button } from "@/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
-const SoftwareForm = () => {
+import type { Software } from "@/@types/universals";
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useCreateSoftware, useUpdateSoftware } from "@/hooks/universals";
+import { getErrorMessage } from "@/utils/axios-helpers";
+
+type SoftwareFormValues = {
+  software_name: string;
+};
+
+interface SoftwareFormProps {
+  software?: Software;
+  onSuccess?: () => void;
+}
+
+const SoftwareForm = ({ software, onSuccess }: SoftwareFormProps) => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SoftwareFormValues>({
+    defaultValues: {
+      software_name: software?.software_name ?? "",
+    },
+  });
+
+  const { mutate: createSoftware, isPending: isCreating } = useCreateSoftware();
+  const { mutate: updateSoftware, isPending: isUpdating } = useUpdateSoftware();
+  const isPending = isCreating || isUpdating;
+
+  const onSubmit = (payload: SoftwareFormValues) => {
+    if (software) {
+      updateSoftware(
+        { id: software.id, payload },
+        {
+          onSuccess: (res) => {
+            toast.success(res?.message || "Software updated");
+            onSuccess?.();
+          },
+          onError: (err) => {
+            toast.error(getErrorMessage(err));
+          },
+        },
+      );
+    } else {
+      createSoftware(payload, {
+        onSuccess: (res) => {
+          toast.success(res?.message || "Software created");
+          onSuccess?.();
+        },
+        onError: (err) => {
+          toast.error(getErrorMessage(err));
+        },
+      });
+    }
+  };
+
   return (
-    <form>
+    <form onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="name-1">Name</FieldLabel>
-          <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="username-1">Username</FieldLabel>
-          <Input id="username-1" name="username" defaultValue="@peduarte" />
+          <FieldLabel htmlFor="software_name">Name</FieldLabel>
+          <Input
+            id="software_name"
+            aria-invalid={!!errors.software_name}
+            {...register("software_name", {
+              required: "Name is required",
+              validate: (value) => !!value.trim() || "Name is required",
+            })}
+          />
+          {errors.software_name && <FieldError>{errors.software_name.message}</FieldError>}
         </Field>
       </FieldGroup>
 
       <div className="mt-4 flex justify-end">
-        <Button type="submit">Save</Button>
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Saving..." : "Save"}
+        </Button>
       </div>
     </form>
   );

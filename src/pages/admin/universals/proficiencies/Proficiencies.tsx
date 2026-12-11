@@ -30,11 +30,11 @@ const Proficiencies = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: proficienciesData, isLoading } = useProficiencies(
-    debouncedSearch,
+  const { data: proficienciesData, isLoading } = useProficiencies({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const proficiencies = proficienciesData?.data ?? [];
 
@@ -91,8 +91,8 @@ const Proficiencies = () => {
                 </TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateProficiency />
-                    <DeleteProficiency />
+                    <UpdateProficiency proficiency={profociency} />
+                    <DeleteProficiency id={profociency.id} />
                   </div>
                 </TableCell>
               </TableRow>

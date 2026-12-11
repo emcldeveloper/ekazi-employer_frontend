@@ -30,7 +30,7 @@ import {
   useIndustries,
   useJobTypes,
   useRegions,
-  useSalaryRange,
+  useSalaryRanges,
 } from "@/hooks/universals";
 import { usePositionLevels } from "@/hooks/universals/usePositionLevels";
 import { usePositions } from "@/hooks/universals/usePositions";
@@ -113,7 +113,7 @@ const BasicInfoForm = ({
     })) ?? [];
 
   // fetch positions
-  const { data: positions } = usePositions(positionSearch);
+  const { data: positions } = usePositions({ search: positionSearch });
   const positionOptions: OptionType[] =
     positions?.data.map((position: Position) => ({
       value: position.id,
@@ -129,7 +129,7 @@ const BasicInfoForm = ({
     })) ?? [];
 
   // fetch industries
-  const { data: industries } = useIndustries(industrySearch);
+  const { data: industries } = useIndustries({ search: industrySearch });
   const industryOptions =
     industries?.data.map((industry: Industry) => ({
       value: industry.id,
@@ -137,7 +137,7 @@ const BasicInfoForm = ({
     })) ?? [];
 
   // fetch salary ranges
-  const { data: salaryRanges } = useSalaryRange();
+  const { data: salaryRanges } = useSalaryRanges();
   const salaryOptions =
     salaryRanges?.data.map((range: SalaryRange) => ({
       value: range.id,

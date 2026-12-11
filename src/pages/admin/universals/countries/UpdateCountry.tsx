@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Country } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,9 +11,15 @@ import {
 import CountryForm from "./CountryForm";
 import { PencilLine } from "lucide-react";
 
-const UpdateCountry = () => {
+interface UpdateCountryProps {
+  country: Country;
+}
+
+const UpdateCountry = ({ country }: UpdateCountryProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -21,7 +29,7 @@ const UpdateCountry = () => {
         <DialogHeader>
           <DialogTitle>Edit Country</DialogTitle>
         </DialogHeader>
-        <CountryForm />
+        <CountryForm country={country} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

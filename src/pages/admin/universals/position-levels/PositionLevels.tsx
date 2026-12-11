@@ -25,7 +25,7 @@ import { capitalizeText } from "@/utils/helpers";
 const PositionLevels = () => {
   const [search, setSearch] = useState("");
 
-  const { data: levels, isLoading } = usePositionLevels();
+  const { data: levels = [], isLoading } = usePositionLevels();
 
   return (
     <div className="space-y-4">
@@ -75,8 +75,8 @@ const PositionLevels = () => {
                 <TableCell>{capitalizeText(level.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdatePositionLevel />
-                    <DeletePositionLevel />
+                    <UpdatePositionLevel positionLevel={level} />
+                    <DeletePositionLevel id={level.id} />
                   </div>
                 </TableCell>
               </TableRow>

@@ -30,11 +30,11 @@ const Countries = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: countriesData, isLoading } = useCountries(
-    debouncedSearch,
+  const { data: countriesData, isLoading } = useCountries({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const countries = countriesData?.data ?? [];
 
@@ -89,8 +89,8 @@ const Countries = () => {
                 <TableCell>{country.name}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateCountry />
-                    <DeleteCountry />
+                    <UpdateCountry country={country} />
+                    <DeleteCountry id={country.id} />
                   </div>
                 </TableCell>
               </TableRow>

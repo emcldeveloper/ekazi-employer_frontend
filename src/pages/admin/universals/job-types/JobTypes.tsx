@@ -30,11 +30,11 @@ const JobTypes = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: typesData, isLoading } = useJobTypes(
-    debouncedSearch,
+  const { data: typesData, isLoading } = useJobTypes({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const types = typesData?.data ?? [];
 
@@ -89,8 +89,8 @@ const JobTypes = () => {
                 <TableCell>{capitalizeText(type?.type_name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateJobType />
-                    <DeleteJobTypes />
+                    <UpdateJobType jobType={type} />
+                    <DeleteJobTypes id={type.id} />
                   </div>
                 </TableCell>
               </TableRow>

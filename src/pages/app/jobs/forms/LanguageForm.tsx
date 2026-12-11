@@ -13,11 +13,11 @@ import {
 
 import { useAddLanguage, useEditLanguage } from "@/hooks/jobs";
 import {
-  useLanguage,
-  useLanguageRead,
-  useLanguageSpeak,
-  useLanguageUnderstand,
-  useLanguageWrite,
+  useLanguages,
+  useLanguageReads,
+  useLanguageSpeaks,
+  useLanguageUnderstands,
+  useLanguageWrites,
 } from "@/hooks/universals";
 import type { OptionType } from "@/@types/jobs";
 import type { LanguageRequirement } from "@/@types/job";
@@ -56,7 +56,7 @@ const LanguageForm = ({
   }, [isPending, onLoadingChange]);
 
   // Fetch Languages
-  const { data: languagesData } = useLanguage();
+  const { data: languagesData } = useLanguages();
   const languages = languagesData?.data ?? [];
   const languageOptions: OptionType[] =
     languages?.map((language: Language) => ({
@@ -65,7 +65,7 @@ const LanguageForm = ({
     })) ?? [];
 
   // fetch read abilities
-  const { data: reads } = useLanguageRead();
+  const { data: reads } = useLanguageReads();
   const readOptions: OptionType[] =
     reads?.map((read: SkillLevel) => ({
       value: read.id,
@@ -73,7 +73,7 @@ const LanguageForm = ({
     })) ?? [];
 
   // fetch speak abilities
-  const { data: speaks } = useLanguageSpeak();
+  const { data: speaks } = useLanguageSpeaks();
   const speakOptions: OptionType[] =
     speaks?.map((read: SkillLevel) => ({
       value: read.id,
@@ -81,7 +81,7 @@ const LanguageForm = ({
     })) ?? [];
 
   // fetch write abilities
-  const { data: writes } = useLanguageWrite();
+  const { data: writes } = useLanguageWrites();
   const writeOptions: OptionType[] =
     writes?.map((write: SkillLevel) => ({
       value: write.id,
@@ -89,7 +89,7 @@ const LanguageForm = ({
     })) ?? [];
 
   // fetch understand abilities
-  const { data: understands } = useLanguageUnderstand();
+  const { data: understands } = useLanguageUnderstands();
   const understandOptions: OptionType[] =
     understands?.map((read: SkillLevel) => ({
       value: read.id,

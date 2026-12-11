@@ -1,4 +1,5 @@
 import { useEditor, EditorContent } from "@tiptap/react";
+import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect } from "react";
 import { BoldIcon, ItalicIcon, ListIcon, ListOrderedIcon } from "lucide-react";
@@ -8,14 +9,16 @@ import { Button } from "./ui/button";
 interface RichTextEditorProps {
   value?: string;
   onChange: (value: string) => void;
+  placeholder?: string;
 }
 
 export default function RichTextEditor({
   value = "",
   onChange,
+  placeholder = "",
 }: RichTextEditorProps) {
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [StarterKit, Placeholder.configure({ placeholder })],
     content: value,
     editorProps: {
       attributes: {

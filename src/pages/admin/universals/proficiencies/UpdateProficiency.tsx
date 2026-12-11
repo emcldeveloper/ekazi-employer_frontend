@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Proficiency } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import ProficiencyForm from "./ProficiencyForm";
 
-const UpdateProficiency = () => {
+interface UpdateProficiencyProps {
+  proficiency: Proficiency;
+}
+
+const UpdateProficiency = ({ proficiency }: UpdateProficiencyProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateProficiency = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Proficiency</DialogTitle>
         </DialogHeader>
-        <ProficiencyForm />
+        <ProficiencyForm proficiency={proficiency} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

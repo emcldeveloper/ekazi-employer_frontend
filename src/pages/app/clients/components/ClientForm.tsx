@@ -2,9 +2,13 @@ import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import ImagePreview from "@/components/ImagePreview";
+import RichTextEditor from "@/components/RichTextEditor";
 import { SearchSelect } from "@/components/search-select";
+import { Button } from "@/components/ui/button";
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -24,7 +28,9 @@ import {
   useIndustries,
   useRegions,
 } from "@/hooks/universals";
+import { BASE_URL } from "@/config/config";
 import type {
+  ClientFormValues,
   CreateClientPayload,
   RecruiterClient,
   UpdateClientPayload,
@@ -46,7 +52,7 @@ interface ClientFormProps {
   onLoadingChange?: (loading: boolean) => void;
 }
 
-const defaultValues: CreateClientPayload = {
+const defaultValues: ClientFormValues = {
   email: "",
   first_name: "",
   middle_name: "",
@@ -65,13 +71,22 @@ const defaultValues: CreateClientPayload = {
   additional_info: "",
 };
 
+// The rich text editor reports "<p></p>" once its content is cleared.
+const isBlank = (value: unknown) =>
+  value === "" ||
+  value === "<p></p>" ||
+  value === null ||
+  value === undefined;
+
+// Keep line breaks from text saved before these fields used the rich text editor.
+const toEditorHtml = (text: string) =>
+  text.includes("<") ? text : text.replace(/\r?\n/g, "<br>");
+
 // Drop empty optional values so the backend validators (e.g. @IsDateString)
 // don't reject blank strings or nulls from cleared selects.
 const cleanPayload = (data: CreateClientPayload): CreateClientPayload =>
   Object.fromEntries(
-    Object.entries(data).filter(
-      ([, value]) => value !== "" && value !== null && value !== undefined,
-    ),
+    Object.entries(data).filter(([, value]) => !isBlank(value)),
   ) as CreateClientPayload;
 
 // On update, send cleared optional fields as null so the backend clears them.
@@ -79,11 +94,24 @@ const toUpdatePayload = (data: CreateClientPayload): UpdateClientPayload =>
   Object.fromEntries(
     Object.entries(data).map(([key, value]) => [
       key,
-      value === "" || value === undefined ? null : value,
+      isBlank(value) ? null : value,
     ]),
   ) as UpdateClientPayload;
 
-const toFormValues = (client: RecruiterClient): CreateClientPayload => ({
+// Multipart can't carry null, so leave out fields that were already empty and
+// only send the ones the user actually cleared.
+const omitAlreadyBlank = (
+  payload: UpdateClientPayload,
+  saved: ClientFormValues,
+): UpdateClientPayload =>
+  Object.fromEntries(
+    Object.entries(payload).filter(
+      ([key, value]) =>
+        !isBlank(value) || !isBlank(saved[key as keyof ClientFormValues]),
+    ),
+  ) as UpdateClientPayload;
+
+const toFormValues = (client: RecruiterClient): ClientFormValues => ({
   ...defaultValues,
   email: client.email ?? "",
   first_name: client.first_name ?? "",
@@ -94,10 +122,11 @@ const toFormValues = (client: RecruiterClient): CreateClientPayload => ({
   tin: client.tin ?? "",
   business: client.business ?? "",
   founded_year: client.founded_year ? client.founded_year.split("T")[0] : "",
-  description:
+  description: toEditorHtml(
     (typeof client.description === "string"
       ? client.description
       : client.description?.text) ?? "",
+  ),
   industry_id: client.industry_id ?? client.industry?.id,
   company_size_id: client.company_size_id ?? client.company_size?.id,
   type_id: client.type_id ?? client.company_type?.id,
@@ -105,8 +134,9 @@ const toFormValues = (client: RecruiterClient): CreateClientPayload => ({
   region_id:
     client.region_id ?? client.region?.id ?? client.address?.region_id,
   sub_location: client.sub_location ?? client.address?.sub_location ?? "",
-  location_notes:
+  location_notes: toEditorHtml(
     client.location_notes ?? client.address?.location_notes ?? "",
+  ),
   website: client.website ?? client.address?.website ?? "",
   extra_communication:
     client.extra_communication ?? client.address?.extra_communication ?? "",
@@ -129,7 +159,7 @@ const ClientForm = ({
     reset,
     setValue,
     formState: { errors },
-  } = useForm<CreateClientPayload>({ defaultValues });
+  } = useForm<ClientFormValues>({ defaultValues });
 
   const { data: client, isLoading: isLoadingClient } = useClient(
     clientId ?? 0,
@@ -150,8 +180,25 @@ const ClientForm = ({
     }
   }, [client, reset]);
 
+  // Logo preview: the newly selected file, otherwise the saved logo. Editing
+  // always shows one, with the same placeholder as the client details page.
+  const selectedFile = useWatch({ control, name: "logo" })?.[0];
+  const selectedLogo = selectedFile?.type.startsWith("image/")
+    ? selectedFile
+    : undefined;
+  const currentLogo = client?.logo ? `${BASE_URL}/${client.logo}` : undefined;
+  const logoSource =
+    selectedLogo ??
+    currentLogo ??
+    (isEditing ? "/images/default-img.jpeg" : undefined);
+  const logoCaption = selectedLogo
+    ? `New logo: ${selectedLogo.name}`
+    : currentLogo
+      ? "Current logo"
+      : "No logo uploaded yet";
+
   // Lookups
-  const { data: industries } = useIndustries(industrySearch);
+  const { data: industries } = useIndustries({ search: industrySearch });
   const industryOptions: OptionType[] =
     industries?.data?.map((industry: Industry) => ({
       value: industry.id,
@@ -190,10 +237,20 @@ const ClientForm = ({
         label: region.name,
       })) ?? [];
 
-  const onSubmit = (data: CreateClientPayload) => {
+  const onSubmit = ({ logo: logoFiles, ...data }: ClientFormValues) => {
+    const logo = logoFiles?.[0];
+
     if (clientId) {
+      const payload = toUpdatePayload(data);
+
       updateClient(
-        { id: clientId, payload: toUpdatePayload(data) },
+        {
+          id: clientId,
+          payload:
+            logo && client
+              ? { ...omitAlreadyBlank(payload, toFormValues(client)), logo }
+              : payload,
+        },
         {
           onSuccess: (res) => {
             toast.success(res?.message || "Client updated successfully");
@@ -208,7 +265,7 @@ const ClientForm = ({
     }
 
     // Every client created here is an employer
-    createClient({ ...cleanPayload(data), client_type: "employer" }, {
+    createClient({ ...cleanPayload(data), client_type: "employer", logo }, {
       onSuccess: (res) => {
         toast.success(res?.message || "Client created successfully");
         reset(defaultValues);
@@ -399,12 +456,71 @@ const ClientForm = ({
               </Field>
             </div>
 
+            <Field data-invalid={!!errors.logo}>
+              <FieldLabel htmlFor="logo">Company Logo</FieldLabel>
+              <Input
+                id="logo"
+                type="file"
+                accept="image/*"
+                aria-invalid={!!errors.logo}
+                {...register("logo", {
+                  validate: (files) =>
+                    !files?.[0] ||
+                    files[0].type.startsWith("image/") ||
+                    "Select an image file",
+                })}
+              />
+              <FieldDescription>
+                {currentLogo
+                  ? "Select a file to replace the current logo."
+                  : "Optional."}
+              </FieldDescription>
+              {errors.logo && <FieldError>{errors.logo.message}</FieldError>}
+
+              {logoSource && (
+                <div className="space-y-2">
+                  <p className="text-sm text-muted-foreground">{logoCaption}</p>
+                  <ImagePreview
+                    key={
+                      selectedLogo
+                        ? `${selectedLogo.name}-${selectedLogo.size}-${selectedLogo.lastModified}`
+                        : logoSource.toString()
+                    }
+                    source={logoSource}
+                    alt="Company logo preview"
+                  />
+                </div>
+              )}
+
+              {selectedFile && (
+                <div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isPending}
+                    onClick={() =>
+                      setValue("logo", undefined, { shouldValidate: true })
+                    }
+                  >
+                    Remove selected file
+                  </Button>
+                </div>
+              )}
+            </Field>
+
             <Field>
-              <FieldLabel htmlFor="description">About Company</FieldLabel>
-              <Textarea
-                id="description"
-                placeholder="Describe the company"
-                {...register("description")}
+              <FieldLabel>About Company</FieldLabel>
+              <Controller
+                name="description"
+                control={control}
+                render={({ field }) => (
+                  <RichTextEditor
+                    placeholder="Describe the company"
+                    value={field.value || ""}
+                    onChange={field.onChange}
+                  />
+                )}
               />
             </Field>
           </FieldGroup>
@@ -436,8 +552,18 @@ const ClientForm = ({
             </div>
 
             <Field>
-              <FieldLabel htmlFor="location_notes">Location Notes</FieldLabel>
-              <Textarea id="location_notes" {...register("location_notes")} />
+              <FieldLabel>Location Notes</FieldLabel>
+              <Controller
+                name="location_notes"
+                control={control}
+                render={({ field }) => (
+                  <RichTextEditor
+                    placeholder="Add landmarks or directions"
+                    value={field.value || ""}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
             </Field>
           </FieldGroup>
         </FieldSet>

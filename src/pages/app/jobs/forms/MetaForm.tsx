@@ -37,7 +37,7 @@ const MetaForm = ({
 
   const { control, reset, handleSubmit } = useForm<JobMetaForm>();
 
-  const { data: keywords } = useMetaKeywords(keywordSearch);
+  const { data: keywords } = useMetaKeywords({ search: keywordSearch });
 
   const { mutate: createMetaData, isPending } = useAddMetaData();
 
@@ -46,7 +46,7 @@ const MetaForm = ({
   }, [isPending, onLoadingChange]);
 
   const keywordOptions: OptionType[] =
-    keywords?.map((item: MetaKeywordData) => ({
+    keywords?.data?.map((item: MetaKeywordData) => ({
       value: item.id,
       label: item.name,
     })) ?? [];

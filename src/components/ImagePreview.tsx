@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-interface ArticleImagePreviewProps {
+interface ImagePreviewProps {
   /** A newly selected file, or the URL of an already uploaded image. */
   source: File | string;
+  alt: string;
 }
 
 // Give this component a `key` per source so the error state resets.
-const ArticleImagePreview = ({ source }: ArticleImagePreviewProps) => {
+const ImagePreview = ({ source, alt }: ImagePreviewProps) => {
   const imageRef = useRef<HTMLImageElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -35,11 +36,11 @@ const ArticleImagePreview = ({ source }: ArticleImagePreviewProps) => {
   return (
     <img
       ref={imageRef}
-      alt="Featured image preview"
+      alt={alt}
       className="max-h-72 max-w-full rounded-md border border-border object-contain"
       onError={() => setFailed(true)}
     />
   );
 };
 
-export default ArticleImagePreview;
+export default ImagePreview;

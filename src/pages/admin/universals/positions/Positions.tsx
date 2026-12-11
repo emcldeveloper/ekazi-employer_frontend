@@ -30,11 +30,11 @@ const Positions = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: positionsData, isLoading } = usePositions(
-    debouncedSearch,
+  const { data: positionsData, isLoading } = usePositions({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const positions = positionsData?.data ?? [];
 
@@ -91,8 +91,8 @@ const Positions = () => {
                 </TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdatePosition />
-                    <DeletePosition />
+                    <UpdatePosition position={position} />
+                    <DeletePosition id={position.id} />
                   </div>
                 </TableCell>
               </TableRow>

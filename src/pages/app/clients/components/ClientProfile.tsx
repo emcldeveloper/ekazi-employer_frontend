@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import DOMPurify from "dompurify";
 import {
   Building2,
   Globe,
@@ -62,6 +63,14 @@ const ContactItem = ({
   </div>
 );
 
+// pre-line keeps the line breaks of older plain-text values
+const RichText = ({ html }: { html: string }) => (
+  <div
+    className="prose prose-sm max-w-none leading-7 whitespace-pre-line text-muted-foreground dark:prose-invert"
+    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }}
+  />
+);
+
 const linkClass = "text-primary hover:underline";
 
 const ClientProfile = ({
@@ -112,9 +121,7 @@ const ClientProfile = ({
 
           <div className="space-y-4">
             <SectionTitle icon={<Sparkle size={16} />} title="About Company" />
-            <p className="leading-7 whitespace-pre-line text-muted-foreground">
-              {description || "No description provided."}
-            </p>
+            <RichText html={description || "No description provided."} />
           </div>
 
           {(locationNotes || client.additional_info) && (
@@ -126,9 +133,7 @@ const ClientProfile = ({
                   icon={<MapPinPenIcon size={16} />}
                   title="Location Notes"
                 />
-                <p className="leading-7 whitespace-pre-line text-muted-foreground">
-                  {locationNotes || "—"}
-                </p>
+                <RichText html={locationNotes || "—"} />
 
                 {client.additional_info && (
                   <div className="space-y-1">

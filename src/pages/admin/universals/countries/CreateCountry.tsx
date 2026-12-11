@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,8 +10,10 @@ import {
 import CountryForm from "./CountryForm";
 
 const CreateCountry = () => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="default">Add</Button>
       </DialogTrigger>
@@ -18,7 +21,7 @@ const CreateCountry = () => {
         <DialogHeader>
           <DialogTitle>Add Country</DialogTitle>
         </DialogHeader>
-        <CountryForm />
+        <CountryForm onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

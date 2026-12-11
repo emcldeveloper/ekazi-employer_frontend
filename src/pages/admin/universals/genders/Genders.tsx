@@ -22,7 +22,7 @@ import DeleteGender from "./DeleteGender";
 const Genders = () => {
   const [search, setSearch] = useState("");
 
-  const { data: genders, isLoading } = useGenders();
+  const { data: genders = [], isLoading } = useGenders();
 
   return (
     <div className="space-y-4">
@@ -72,8 +72,8 @@ const Genders = () => {
                 <TableCell>{gender.name}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateGender />
-                    <DeleteGender />
+                    <UpdateGender gender={gender} />
+                    <DeleteGender id={gender.id} />
                   </div>
                 </TableCell>
               </TableRow>

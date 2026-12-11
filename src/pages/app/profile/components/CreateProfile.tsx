@@ -71,7 +71,7 @@ const CreateProfile = () => {
   const { data: companyProfile } = useProfile();
   const profile = companyProfile?.data;
 
-  const { data: industries } = useIndustries(industrySearch);
+  const { data: industries } = useIndustries({ search: industrySearch });
   const industryOptions =
     industries?.data.map((industry: Industry) => ({
       value: industry.id,

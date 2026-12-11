@@ -29,11 +29,11 @@ const Skills = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: skillsData, isLoading } = useKnowledges(
-    debouncedSearch,
+  const { data: skillsData, isLoading } = useKnowledges({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const skills = skillsData?.data ?? [];
 
@@ -90,8 +90,8 @@ const Skills = () => {
                 </TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateSkill />
-                    <DeleteSkill />
+                    <UpdateSkill skill={skill} />
+                    <DeleteSkill id={skill.id} />
                   </div>
                 </TableCell>
               </TableRow>

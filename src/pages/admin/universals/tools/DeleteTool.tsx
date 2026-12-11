@@ -13,12 +13,32 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useDeleteTool } from "@/hooks/universals";
+import { getErrorMessage } from "@/utils/axios-helpers";
+import { toast } from "sonner";
 
-const DeleteTool = () => {
+interface DeleteToolProps {
+  id: number;
+}
+
+const DeleteTool = ({ id }: DeleteToolProps) => {
+  const { mutate: removeTool, isPending } = useDeleteTool();
+
+  const handleDelete = () => {
+    removeTool(id, {
+      onSuccess: (res) => {
+        toast.success(res?.message || "Tool deleted");
+      },
+      onError: (err) => {
+        toast.error(getErrorMessage(err));
+      },
+    });
+  };
+
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="icon-sm">
+        <Button variant="destructive" size="icon-sm" disabled={isPending}>
           <Trash2Icon />
         </Button>
       </AlertDialogTrigger>
@@ -27,14 +47,16 @@ const DeleteTool = () => {
           <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Delete Country?</AlertDialogTitle>
+          <AlertDialogTitle>Delete Tool?</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently delete this country.
+            This will permanently delete this tool.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
+          <AlertDialogAction variant="destructive" onClick={handleDelete}>
+            Delete
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

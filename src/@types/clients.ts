@@ -115,6 +115,14 @@ export type CreateClientPayload = {
   extra_communication?: string;
   fax?: string;
   attachment?: string;
+
+  /** Newly selected logo image. Sending one makes the request multipart. */
+  logo?: File;
+};
+
+// The file input holds a FileList; the payload carries the single file.
+export type ClientFormValues = Omit<CreateClientPayload, "logo"> & {
+  logo?: FileList;
 };
 
 // Optional fields may be sent as null to clear them on update.

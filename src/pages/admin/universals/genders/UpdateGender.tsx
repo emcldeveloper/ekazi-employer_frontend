@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Gender } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import GenderForm from "./GenderForm";
 
-const UpdateGender = () => {
+interface UpdateGenderProps {
+  gender: Gender;
+}
+
+const UpdateGender = ({ gender }: UpdateGenderProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateGender = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Gender</DialogTitle>
         </DialogHeader>
-        <GenderForm />
+        <GenderForm gender={gender} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

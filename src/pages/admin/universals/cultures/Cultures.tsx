@@ -28,11 +28,11 @@ const Cultures = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: culturesData, isLoading } = useCultures(
-    debouncedSearch,
+  const { data: culturesData, isLoading } = useCultures({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const cultures = culturesData?.data ?? [];
 
@@ -87,8 +87,8 @@ const Cultures = () => {
                 <TableCell>{culture?.culture_name}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateCulture />
-                    <DeleteCulture />
+                    <UpdateCulture culture={culture} />
+                    <DeleteCulture id={culture.id} />
                   </div>
                 </TableCell>
               </TableRow>

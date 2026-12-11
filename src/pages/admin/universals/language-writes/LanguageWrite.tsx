@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useLanguageWrite } from "@/hooks/universals";
+import { useLanguageWrites } from "@/hooks/universals";
 import {  Search } from "lucide-react";
 import { useState } from "react";
 import CreateWrite from "./CreateWrite";
@@ -24,7 +24,7 @@ import { capitalizeText } from "@/utils/helpers";
 const LanguageWrite = () => {
   const [search, setSearch] = useState("");
 
-  const { data: writes, isLoading } = useLanguageWrite();
+  const { data: writes = [], isLoading } = useLanguageWrites();
 
   return (
     <div className="space-y-4">
@@ -74,8 +74,8 @@ const LanguageWrite = () => {
                 <TableCell>{capitalizeText(write.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateWrite />
-                    <DeleteWrite />
+                    <UpdateWrite write={write} />
+                    <DeleteWrite id={write.id} />
                   </div>
                 </TableCell>
               </TableRow>

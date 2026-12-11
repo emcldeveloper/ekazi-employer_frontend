@@ -30,11 +30,11 @@ const Tools = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: toolsData, isLoading } = useTools(
-    debouncedSearch,
+  const { data: toolsData, isLoading } = useTools({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const tools = toolsData?.data ?? [];
 
@@ -91,8 +91,8 @@ const Tools = () => {
                 </TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateTool />
-                    <DeleteTool />
+                    <UpdateTool tool={tool} />
+                    <DeleteTool id={tool.id} />
                   </div>
                 </TableCell>
               </TableRow>

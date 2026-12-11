@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useSalaryRange } from "@/hooks/universals";
+import { useSalaryRanges } from "@/hooks/universals";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import CreateRange from "./CreateRange";
@@ -30,11 +30,11 @@ const SalaryRanges = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: rangesData, isLoading } = useSalaryRange(
-    debouncedSearch,
+  const { data: rangesData, isLoading } = useSalaryRanges({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const ranges = rangesData?.data ?? [];
 
@@ -89,8 +89,8 @@ const SalaryRanges = () => {
                 <TableCell>{formatMoney(range?.low)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateRange />
-                    <DeleteRange />
+                    <UpdateRange salaryRange={range} />
+                    <DeleteRange id={range.id} />
                   </div>
                 </TableCell>
               </TableRow>

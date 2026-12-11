@@ -1,3 +1,5 @@
+export type UniversalPayload = Record<string, unknown>;
+
 export type CompanySize = {
   id: number;
   name: string;
@@ -60,6 +62,17 @@ export interface PositionLevel {
 export interface Country {
   id: number;
   name: string;
+  citizenship?: string | null;
+  country_code?: string | null;
+  alpha_code?: string | null;
+  currency?: string | null;
+}
+export interface CountryPayload {
+  name: string;
+  citizenship?: string;
+  country_code?: string;
+  alpha_code?: string;
+  currency?: string;
 }
 export interface Region {
   id: number;

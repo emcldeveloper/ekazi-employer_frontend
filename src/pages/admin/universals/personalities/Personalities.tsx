@@ -30,11 +30,11 @@ const Personalities = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: personalitiesData, isLoading } = usePersonalities(
-    debouncedSearch,
+  const { data: personalitiesData, isLoading } = usePersonalities({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const personalities = personalitiesData?.data ?? [];
 
@@ -89,8 +89,8 @@ const Personalities = () => {
                 <TableCell>{capitalizeText(personality.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdatePersonality />
-                    <DeletePersonality />
+                    <UpdatePersonality personality={personality} />
+                    <DeletePersonality id={personality.id} />
                   </div>
                 </TableCell>
               </TableRow>

@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useLanguageSpeak } from "@/hooks/universals";
+import { useLanguageSpeaks } from "@/hooks/universals";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import CreateSpeak from "./CreateSpeak";
@@ -24,7 +24,7 @@ import { capitalizeText } from "@/utils/helpers";
 const LanguageSpeak = () => {
   const [search, setSearch] = useState("");
 
-  const { data: speaks, isLoading } = useLanguageSpeak();
+  const { data: speaks = [], isLoading } = useLanguageSpeaks();
 
   return (
     <div className="space-y-4">
@@ -74,8 +74,8 @@ const LanguageSpeak = () => {
                 <TableCell>{capitalizeText(speak.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateSpeak />
-                    <DeleteSpeak />
+                    <UpdateSpeak speak={speak} />
+                    <DeleteSpeak id={speak.id} />
                   </div>
                 </TableCell>
               </TableRow>

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { SalaryRange } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import RangeForm from "./RangeForm";
 
-const UpdateRange = () => {
+interface UpdateRangeProps {
+  salaryRange: SalaryRange;
+}
+
+const UpdateRange = ({ salaryRange }: UpdateRangeProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateRange = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Salary Range</DialogTitle>
         </DialogHeader>
-        <RangeForm />
+        <RangeForm salaryRange={salaryRange} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

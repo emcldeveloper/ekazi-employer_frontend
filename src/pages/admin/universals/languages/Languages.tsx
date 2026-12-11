@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useLanguage } from "@/hooks/universals";
+import { useLanguages } from "@/hooks/universals";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import CreateLanguage from "./CreateLanguage";
@@ -30,11 +30,11 @@ const Languages = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: languagesData, isLoading } = useLanguage(
-    debouncedSearch,
+  const { data: languagesData, isLoading } = useLanguages({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const languages = languagesData?.data ?? [];
 
@@ -89,8 +89,8 @@ const Languages = () => {
                 <TableCell>{capitalizeText(language.language_name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateLanguage />
-                    <DeleteLanguage />
+                    <UpdateLanguage language={language} />
+                    <DeleteLanguage id={language.id} />
                   </div>
                 </TableCell>
               </TableRow>

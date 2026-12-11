@@ -29,11 +29,11 @@ const EducationLevels = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: levelsData, isLoading } = useEducationLevels(
-    debouncedSearch,
+  const { data: levelsData, isLoading } = useEducationLevels({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const levels = levelsData?.data ?? [];
 
@@ -87,8 +87,8 @@ const EducationLevels = () => {
                 <TableCell>{level?.education_level}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateEducationLevel />
-                    <DeleteEducationLevel />
+                    <UpdateEducationLevel educationLevel={level} />
+                    <DeleteEducationLevel id={level.id} />
                   </div>
                 </TableCell>
               </TableRow>

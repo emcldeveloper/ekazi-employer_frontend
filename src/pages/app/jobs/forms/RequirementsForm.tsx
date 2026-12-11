@@ -107,7 +107,7 @@ const RequirementsForm = ({
     })) ?? [];
 
   // fetch personalities
-  const { data: personalities } = usePersonalities(personalitySearch);
+  const { data: personalities } = usePersonalities({ search: personalitySearch });
   const personalityOptions: OptionType[] =
     personalities?.data?.map((personality_ids: Personality) => ({
       value: personality_ids.id,
@@ -115,7 +115,7 @@ const RequirementsForm = ({
     })) ?? [];
 
   // fetch skills
-  const { data: knowledges } = useKnowledges(skillSearch);
+  const { data: knowledges } = useKnowledges({ search: skillSearch });
   const skillOptions: OptionType[] =
     knowledges?.data?.map((skill: Knowledge) => ({
       value: skill.id,
@@ -123,7 +123,7 @@ const RequirementsForm = ({
     })) ?? [];
 
   // fetch softwares
-  const { data: softwares } = useSoftwares(softwareSearch);
+  const { data: softwares } = useSoftwares({ search: softwareSearch });
   const softwareOptions: OptionType[] =
     softwares?.data?.map((software: Software) => ({
       value: software.id,
@@ -131,7 +131,7 @@ const RequirementsForm = ({
     })) ?? [];
 
   // fetch tools
-  const { data: tools } = useTools(toolsSearch);
+  const { data: tools } = useTools({ search: toolsSearch });
   const toolOptions: OptionType[] =
     tools?.data?.map((tool: Tool) => ({
       value: tool.id,
@@ -139,7 +139,7 @@ const RequirementsForm = ({
     })) ?? [];
 
   // fetch proficiencies
-  const { data: proficiencies } = useProficiencies(prociencySearch);
+  const { data: proficiencies } = useProficiencies({ search: prociencySearch });
   const proficiencyOptions: OptionType[] =
     proficiencies?.data?.map((proficiency: Proficiency) => ({
       value: proficiency.id,

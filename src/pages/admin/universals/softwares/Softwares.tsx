@@ -30,11 +30,11 @@ const Softwares = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: softwaresData, isLoading } = useSoftwares(
-    debouncedSearch,
+  const { data: softwaresData, isLoading } = useSoftwares({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const softwares = softwaresData?.data ?? [];
 
@@ -91,8 +91,8 @@ const Softwares = () => {
                 </TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateSoftware />
-                    <DeleteSoftware />
+                    <UpdateSoftware software={software} />
+                    <DeleteSoftware id={software.id} />
                   </div>
                 </TableCell>
               </TableRow>

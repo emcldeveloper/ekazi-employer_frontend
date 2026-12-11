@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { SkillLevel } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import UnderstandForm from "./UnderstandForm";
 
-const UpdateUnderstand = () => {
+interface UpdateUnderstandProps {
+  understand: SkillLevel;
+}
+
+const UpdateUnderstand = ({ understand }: UpdateUnderstandProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -20,9 +28,9 @@ const UpdateUnderstand = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Language Understand</DialogTitle>
         </DialogHeader>
-        <UnderstandForm />
+        <UnderstandForm understand={understand} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

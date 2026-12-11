@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Course } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +12,15 @@ import {
 import { PencilLine } from "lucide-react";
 import CourseForm from "./CourseForm";
 
-const UpdateCourse = () => {
+interface UpdateCourseProps {
+  course: Course;
+}
+
+const UpdateCourse = ({ course }: UpdateCourseProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -22,7 +30,7 @@ const UpdateCourse = () => {
         <DialogHeader>
           <DialogTitle>Edit Course</DialogTitle>
         </DialogHeader>
-        <CourseForm />
+        <CourseForm course={course} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

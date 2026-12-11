@@ -30,11 +30,11 @@ const Majors = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: majorsData, isLoading } = useMajors(
-    debouncedSearch,
+  const { data: majorsData, isLoading } = useMajors({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const majors = majorsData?.data ?? [];
 
@@ -89,8 +89,8 @@ const Majors = () => {
                 <TableCell>{capitalizeText(major.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateMajor />
-                    <DeleteMajor />
+                    <UpdateMajor major={major} />
+                    <DeleteMajor id={major.id} />
                   </div>
                 </TableCell>
               </TableRow>

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { Tool } from "@/@types/universals";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,9 +11,15 @@ import {
 import { PencilLine } from "lucide-react";
 import ToolForm from "./ToolForm";
 
-const UpdateTool = () => {
+interface UpdateToolProps {
+  tool: Tool;
+}
+
+const UpdateTool = ({ tool }: UpdateToolProps) => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-Orange">
           <PencilLine />
@@ -19,9 +27,9 @@ const UpdateTool = () => {
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Edit Country</DialogTitle>
+          <DialogTitle>Edit Tool</DialogTitle>
         </DialogHeader>
-        <ToolForm />
+        <ToolForm tool={tool} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

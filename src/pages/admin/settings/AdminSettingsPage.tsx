@@ -14,11 +14,15 @@ import {
   Link,
   ListChecks,
   MapPin,
+  MessagesSquare,
   NotebookPen,
   Settings2,
+  Tags,
   UserCheck,
+  Users,
   VenusAndMars,
   Volume1,
+  Workflow,
   Wrench,
 } from "lucide-react";
 
@@ -73,6 +77,11 @@ const data = {
     { name: "Job Types", path: "job-types", icon: Briefcase },
     // { name: "Experience Levels", path: "experience-levels", icon: Briefcase },
     { name: "Salary Ranges", path: "salary-ranges", icon: Briefcase },
+    { name: "Company Sizes", path: "company-sizes", icon: Users },
+    { name: "Company Types", path: "company-types", icon: Building2 },
+    { name: "Interview Types", path: "interview-types", icon: MessagesSquare },
+    { name: "Application Stages", path: "application-stages", icon: Workflow },
+    { name: "Meta Keywords", path: "meta-keywords", icon: Tags },
     { name: "Permissions", path: "permissions", icon: Settings2 },
   ],
 };

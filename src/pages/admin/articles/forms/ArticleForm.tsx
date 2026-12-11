@@ -3,6 +3,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
+import ImagePreview from "@/components/ImagePreview";
 import RichTextEditor from "@/components/RichTextEditor";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,12 +23,11 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-import { ARTICLE_IMAGE_BASE_URL } from "@/config/config";
 import type { Article, ArticleFormValues } from "@/@types/articles";
 import { useCreateArticle, useUpdateArticle } from "@/hooks/articles";
 import { getErrorMessage } from "@/utils/axios-helpers";
-import ArticleImagePreview from "../components/ArticleImagePreview";
 import { hasText, toEditorHtml } from "../utils";
+import { IMG_BASE } from "@/config/config";
 
 interface ArticleFormProps {
   article?: Article;
@@ -60,7 +60,7 @@ const ArticleForm = ({ article }: ArticleFormProps) => {
     ? selectedFile
     : undefined;
   const currentImage = article?.featured_image
-    ? `${ARTICLE_IMAGE_BASE_URL}/${article.featured_image.replace(/^[/]+/, "")}`
+    ? `${IMG_BASE}/${article.featured_image.replace(/^[/]+/, "")}`
     : undefined;
   const previewSource = selectedImage ?? currentImage;
 
@@ -182,13 +182,14 @@ const ArticleForm = ({ article }: ArticleFormProps) => {
                   ? `New image: ${selectedImage.name}`
                   : "Current image"}
               </p>
-              <ArticleImagePreview
+              <ImagePreview
                 key={
                   selectedImage
                     ? `${selectedImage.name}-${selectedImage.size}-${selectedImage.lastModified}`
                     : currentImage
                 }
                 source={previewSource}
+                alt="Featured image preview"
               />
             </div>
           )}

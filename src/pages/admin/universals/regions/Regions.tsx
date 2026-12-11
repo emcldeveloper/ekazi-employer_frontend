@@ -30,11 +30,11 @@ const Regions = () => {
 
   const debouncedSearch = useDebounce(search, 500);
 
-  const { data: regionsData, isLoading } = useRegions(
-    debouncedSearch,
+  const { data: regionsData, isLoading } = useRegions({
+    search: debouncedSearch,
     page,
-    perPage,
-  );
+    limit: perPage,
+  });
 
   const regions = regionsData?.data ?? [];
 
@@ -91,8 +91,8 @@ const Regions = () => {
                 <TableCell>{capitalizeText(region?.country?.name)}</TableCell>
                 <TableCell className="text-right">
                   <div>
-                    <UpdateRegion />
-                    <DeleteRegion />
+                    <UpdateRegion region={region} />
+                    <DeleteRegion id={region.id} />
                   </div>
                 </TableCell>
               </TableRow>

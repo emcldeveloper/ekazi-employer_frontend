@@ -13,12 +13,32 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useDeleteLanguageRead } from "@/hooks/universals";
+import { getErrorMessage } from "@/utils/axios-helpers";
+import { toast } from "sonner";
 
-const DeleteRead = () => {
+interface DeleteReadProps {
+  id: number;
+}
+
+const DeleteRead = ({ id }: DeleteReadProps) => {
+  const { mutate: removeLanguageRead, isPending } = useDeleteLanguageRead();
+
+  const handleDelete = () => {
+    removeLanguageRead(id, {
+      onSuccess: (res) => {
+        toast.success(res?.message || "Language Read deleted");
+      },
+      onError: (err) => {
+        toast.error(getErrorMessage(err));
+      },
+    });
+  };
+
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" size="icon-sm">
+        <Button variant="destructive" size="icon-sm" disabled={isPending}>
           <Trash2Icon />
         </Button>
       </AlertDialogTrigger>
@@ -27,14 +47,16 @@ const DeleteRead = () => {
           <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
             <Trash2Icon />
           </AlertDialogMedia>
-          <AlertDialogTitle>Delete Country?</AlertDialogTitle>
+          <AlertDialogTitle>Delete Language Read?</AlertDialogTitle>
           <AlertDialogDescription>
-            This will permanently delete this country.
+            This will permanently delete this language read.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
+          <AlertDialogAction variant="destructive" onClick={handleDelete}>
+            Delete
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
