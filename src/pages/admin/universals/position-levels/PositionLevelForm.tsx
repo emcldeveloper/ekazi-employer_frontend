@@ -37,7 +37,9 @@ const PositionLevelForm = ({ positionLevel, onSuccess }: PositionLevelFormProps)
   const { mutate: updatePositionLevel, isPending: isUpdating } = useUpdatePositionLevel();
   const isPending = isCreating || isUpdating;
 
-  const onSubmit = (payload: PositionLevelFormValues) => {
+  const onSubmit = (values: PositionLevelFormValues) => {
+    const payload = { position_name: values.name };
+
     if (positionLevel) {
       updatePositionLevel(
         { id: positionLevel.id, payload },

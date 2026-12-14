@@ -14,7 +14,7 @@ import { useCreateGender, useUpdateGender } from "@/hooks/universals";
 import { getErrorMessage } from "@/utils/axios-helpers";
 
 type GenderFormValues = {
-  name: string;
+  gender_name: string;
 };
 
 interface GenderFormProps {
@@ -29,7 +29,7 @@ const GenderForm = ({ gender, onSuccess }: GenderFormProps) => {
     formState: { errors },
   } = useForm<GenderFormValues>({
     defaultValues: {
-      name: gender?.name ?? "",
+      gender_name: gender?.name ?? "",
     },
   });
 
@@ -68,16 +68,18 @@ const GenderForm = ({ gender, onSuccess }: GenderFormProps) => {
     <form onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
+          <FieldLabel htmlFor="gender_name">Name</FieldLabel>
           <Input
-            id="name"
-            aria-invalid={!!errors.name}
-            {...register("name", {
+            id="gender_name"
+            aria-invalid={!!errors.gender_name}
+            {...register("gender_name", {
               required: "Name is required",
               validate: (value) => !!value.trim() || "Name is required",
             })}
           />
-          {errors.name && <FieldError>{errors.name.message}</FieldError>}
+          {errors.gender_name && (
+            <FieldError>{errors.gender_name.message}</FieldError>
+          )}
         </Field>
       </FieldGroup>
 

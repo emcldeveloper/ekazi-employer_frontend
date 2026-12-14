@@ -14,7 +14,7 @@ import { useCreatePersonality, useUpdatePersonality } from "@/hooks/universals";
 import { getErrorMessage } from "@/utils/axios-helpers";
 
 type PersonalityFormValues = {
-  name: string;
+  personality_name: string;
 };
 
 interface PersonalityFormProps {
@@ -29,7 +29,7 @@ const PersonalityForm = ({ personality, onSuccess }: PersonalityFormProps) => {
     formState: { errors },
   } = useForm<PersonalityFormValues>({
     defaultValues: {
-      name: personality?.name ?? "",
+      personality_name: personality?.personality_name ?? personality?.name ?? "",
     },
   });
 
@@ -68,16 +68,16 @@ const PersonalityForm = ({ personality, onSuccess }: PersonalityFormProps) => {
     <form onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
+          <FieldLabel htmlFor="personality_name">Name</FieldLabel>
           <Input
-            id="name"
-            aria-invalid={!!errors.name}
-            {...register("name", {
+            id="personality_name"
+            aria-invalid={!!errors.personality_name}
+            {...register("personality_name", {
               required: "Name is required",
               validate: (value) => !!value.trim() || "Name is required",
             })}
           />
-          {errors.name && <FieldError>{errors.name.message}</FieldError>}
+          {errors.personality_name && <FieldError>{errors.personality_name.message}</FieldError>}
         </Field>
       </FieldGroup>
 

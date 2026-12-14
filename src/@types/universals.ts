@@ -13,6 +13,7 @@ export type CompanyType = {
 export interface Gender {
   id: number;
   name: string;
+  gender_name?: string;
 }
 
 export interface Knowledge {
@@ -38,6 +39,7 @@ export interface Culture {
 export interface Personality {
   id: number;
   name: string;
+  personality_name?: string;
 }
 
 export interface Industry {

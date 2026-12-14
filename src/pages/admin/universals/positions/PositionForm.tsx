@@ -14,7 +14,7 @@ import { useCreatePosition, useUpdatePosition } from "@/hooks/universals";
 import { getErrorMessage } from "@/utils/axios-helpers";
 
 type PositionFormValues = {
-  name: string;
+  position_name: string;
 };
 
 interface PositionFormProps {
@@ -29,7 +29,7 @@ const PositionForm = ({ position, onSuccess }: PositionFormProps) => {
     formState: { errors },
   } = useForm<PositionFormValues>({
     defaultValues: {
-      name: position?.name ?? "",
+      position_name: position?.position_name ?? position?.name ?? "",
     },
   });
 
@@ -68,16 +68,16 @@ const PositionForm = ({ position, onSuccess }: PositionFormProps) => {
     <form onSubmit={handleSubmit(onSubmit)}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
+          <FieldLabel htmlFor="position_name">Name</FieldLabel>
           <Input
-            id="name"
-            aria-invalid={!!errors.name}
-            {...register("name", {
+            id="position_name"
+            aria-invalid={!!errors.position_name}
+            {...register("position_name", {
               required: "Name is required",
               validate: (value) => !!value.trim() || "Name is required",
             })}
           />
-          {errors.name && <FieldError>{errors.name.message}</FieldError>}
+          {errors.position_name && <FieldError>{errors.position_name.message}</FieldError>}
         </Field>
       </FieldGroup>
 
