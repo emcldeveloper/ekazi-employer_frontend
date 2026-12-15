@@ -33,7 +33,7 @@ export function DataPagination({
   totalPages,
   onPageChange,
   onPerPageChange,
-  pageSizeOptions = [10, 25, 50],
+  pageSizeOptions = [10, 25, 50, 100],
 }: DataPaginationProps) {
   const visiblePages = useMemo(() => {
     if (totalPages <= 5) {

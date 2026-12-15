@@ -42,6 +42,10 @@ export function JobStagesChart({ jobsByStage = [] }: JobStagesChartProps) {
     jobs: Number(item.count),
   }));
 
+  // Reserve room on the right for the widest count label (~8px per digit at 12px font).
+  const maxJobs = Math.max(0, ...chartData.map((item) => item.jobs));
+  const labelSpace = String(maxJobs).length * 8 + 16;
+
   return (
     <Card>
       <CardHeader>
@@ -55,7 +59,7 @@ export function JobStagesChart({ jobsByStage = [] }: JobStagesChartProps) {
             data={chartData}
             layout="vertical"
             margin={{
-              right: 16,
+              right: labelSpace,
             }}
           >
             <CartesianGrid horizontal={false} />

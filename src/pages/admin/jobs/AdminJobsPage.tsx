@@ -178,9 +178,6 @@ const AdminJobsPage = () => {
                   </SelectGroup>
                 </SelectContent>
               </Select>
-
-              {/* create job */}
-              <div>create job</div>
             </div>
           </div>
 
@@ -220,7 +217,7 @@ const AdminJobsPage = () => {
                     <TableCell className="max-w-50 truncate">
                       {capitalizeText(job.position?.position_name)}
                     </TableCell>
-                    <TableCell>{job?.client.client_name}</TableCell>
+                    <TableCell>{job?.client?.client_name}</TableCell>
 
                     <TableCell>
                       {Number(job?.published) === 1 ? (
@@ -235,15 +232,12 @@ const AdminJobsPage = () => {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      {job.total_applicants}
+                      {job?.total_applicants}
                     </TableCell>
 
                     <TableCell>{formatDate(job?.created_at)}</TableCell>
 
                     <TableCell className="text-right">
-                      {/* <Button variant="link" onClick={() => handleView(job.id)}>
-                        View
-                      </Button> */}
                       <ViewAdminJob jobId={job.id} />
                     </TableCell>
                   </TableRow>

@@ -21,21 +21,28 @@ interface JobseekersChartProps {
   jobseekerProfiles: JobseekerProfile[];
 }
 
-// One hue per theme, blended into the card: the more complete the profile,
-// the stronger the color.
-const rangeColor = (strength: number) => ({
-  light: `color-mix(in oklab, var(--chart-5) ${strength}%, var(--card))`,
-  dark: `color-mix(in oklab, var(--chart-1) ${strength}%, var(--card))`,
+// Diverging scale: orange for incomplete profiles, blue for complete ones.
+// Each side fades toward the card at the middle, so the strongest colors mark
+// the least and the most complete profiles. Dark mode uses lighter hues so
+// they stand out on a dark card.
+const HUES = {
+  orange: { light: "oklch(0.64 0.2 42)", dark: "oklch(0.75 0.17 55)" },
+  blue: { light: "var(--chart-5)", dark: "var(--chart-1)" },
+};
+
+const rangeColor = (hue: keyof typeof HUES, strength: number) => ({
+  light: `color-mix(in oklab, ${HUES[hue].light} ${strength}%, var(--card))`,
+  dark: `color-mix(in oklab, ${HUES[hue].dark} ${strength}%, var(--card))`,
 });
 
 // Recharts sorts legend and tooltip items by key, so keys are numbered in order.
 const chartConfig = {
-  range1: { label: "0-20%", theme: rangeColor(25) },
-  range2: { label: "21-40%", theme: rangeColor(40) },
-  range3: { label: "41-60%", theme: rangeColor(55) },
-  range4: { label: "61-80%", theme: rangeColor(70) },
-  range5: { label: "81-99%", theme: rangeColor(85) },
-  range6: { label: "100%", theme: rangeColor(100) },
+  range1: { label: "0-20%", theme: rangeColor("orange", 100) },
+  range2: { label: "21-40%", theme: rangeColor("orange", 70) },
+  range3: { label: "41-60%", theme: rangeColor("orange", 40) },
+  range4: { label: "61-80%", theme: rangeColor("blue", 40) },
+  range5: { label: "81-99%", theme: rangeColor("blue", 70) },
+  range6: { label: "100%", theme: rangeColor("blue", 100) },
 } satisfies ChartConfig;
 
 export function JobseekersChart({

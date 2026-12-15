@@ -11,7 +11,7 @@ import Users from "./Users";
 import { useParams } from "react-router-dom";
 import { useEmployer } from "@/hooks/employers/useEmployer";
 import { capitalizeText, formatDate } from "@/utils/helpers";
-import { BASE_URL } from "@/config/config";
+import { BASE_URL, DEFAULT_IMG, IMG_BASE } from "@/config/config";
 import { useEmployerJobs } from "@/hooks/employers/useEmployerJobs";
 import { useState } from "react";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -27,6 +27,9 @@ const EmployerDetails = () => {
   const debouncedSearch = useDebounce(search, 500);
 
   const { data: employer, isLoading } = useEmployer(employerId);
+  const logo = employer?.logo;
+  const primaryLogo = logo ? `${BASE_URL}/${logo}` : DEFAULT_IMG;
+  const secondaryLogo = logo ? `${IMG_BASE}/${logo}` : DEFAULT_IMG;
 
   const { data: employerJobsData, isLoading: isLoadingJobs } = useEmployerJobs(
     employerId,
@@ -48,13 +51,20 @@ const EmployerDetails = () => {
           <div className="flex flex-col gap-4 sm:flex-row sm:gap-10">
             <div className="w-30">
               <img
-                src={
-                  employer?.logo
-                    ? `${BASE_URL}/${employer.logo}`
-                    : "/images/default-img.jpeg"
-                }
-                alt={employer?.name || "Company Logo"}
-                className="w-full"
+                key={primaryLogo}
+                src={primaryLogo}
+                alt={"Company Logo"}
+                className="max-h-full max-w-full object-contain"
+                onError={({ currentTarget: img }) => {
+                  const attempted = img.getAttribute("src");
+
+                  if (attempted === DEFAULT_IMG) return;
+
+                  img.src =
+                    attempted === primaryLogo && secondaryLogo !== primaryLogo
+                      ? secondaryLogo
+                      : DEFAULT_IMG;
+                }}
               />
             </div>
 
