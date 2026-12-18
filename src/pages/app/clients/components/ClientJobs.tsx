@@ -134,11 +134,7 @@ const ClientJobs = ({
               ) : (
                 jobs.map((job) => (
                   <TableRow key={job.id}>
-                    <TableCell>
-                      {job.title ||
-                        capitalizeText(job.position?.position_name) ||
-                        "—"}
-                    </TableCell>
+                    <TableCell>{capitalizeText(job.position?.name)}</TableCell>
                     <TableCell>{formatDate(job.created_at)}</TableCell>
                     <TableCell>{formatDate(job.dead_line)}</TableCell>
                     <TableCell>

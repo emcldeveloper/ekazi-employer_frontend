@@ -19,7 +19,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { formatDate, getTotalApplications } from "@/utils/helpers";
+import {
+  capitalizeText,
+  formatDate,
+  getTotalApplications,
+} from "@/utils/helpers";
 import { Button } from "@/components/ui/button";
 import BasicInfoForm from "../forms/BasicInfoForm";
 import { useState } from "react";
@@ -47,7 +51,9 @@ const BasicDetails = ({ job }: BasicDetailsProps) => {
     <div className="space-y-8">
       <div>
         <div className="space-y-4">
-          <h1 className="text-2xl font-bold mb-4">{job?.position?.name}</h1>
+          <h1 className="text-2xl font-bold mb-4">
+            {capitalizeText(job?.position?.name)}
+          </h1>
 
           <div className="flex items-center gap-4 text-sm">
             <Badge className="bg-orange-100 text-orange-700 p-2">
