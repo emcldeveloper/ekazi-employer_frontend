@@ -1,6 +1,7 @@
 import type {
   BackgroundCheckPayload,
   EmployedPayload,
+  IndirectApplicationsResponse,
   InterviewPayload,
   OfferPayload,
   ScreeningPayload,
@@ -79,6 +80,22 @@ export const getApplicationsByStage = async ({
     `/employer/jobs/${id}/application-stages/${stage}`,
     { params: { search, page, limit } },
   );
+  return res.data;
+};
+
+// find all indirect applicants
+export const getIndirectApplications = async ({
+  jobId,
+  page,
+  limit,
+}: {
+  jobId: number;
+  page?: number;
+  limit?: number;
+}): Promise<IndirectApplicationsResponse> => {
+  const res = await api.get(`/employer/jobs/${jobId}/non-user-applications`, {
+    params: { page, limit },
+  });
   return res.data;
 };
 

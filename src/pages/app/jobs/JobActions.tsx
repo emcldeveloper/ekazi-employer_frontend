@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { CircleAlert, FileStack, UserCheck, Users } from "lucide-react";
+import { CircleAlert, FileStack, List, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -21,6 +21,7 @@ const JobActions = ({ job }: JobActionsProps) => {
   const jobId = job?.id;
   const publishedStatus = Number(job?.published);
   const published = publishedStatus === 1;
+  const indirectApplication = job?.job_email;
 
   const navigate = useNavigate();
   const { hasPermission } = useRolePermissions();
@@ -36,6 +37,10 @@ const JobActions = ({ job }: JobActionsProps) => {
 
   const handleViewApplications = () => {
     navigate(`${jobsBasePath}/${jobId}/applications/applied`);
+  };
+
+  const handleViewIndirectApplications = () => {
+    navigate(`${jobsBasePath}/${jobId}/indirect-applications`);
   };
 
   const handlePotentialCandidates = () => {
@@ -80,6 +85,18 @@ const JobActions = ({ job }: JobActionsProps) => {
               </Button>
             )}
 
+            {indirectApplication &&
+              hasPermission(PERMISSIONS.VIEW_JOB_APPLICATIONS) && (
+                <Button
+                  variant="outline"
+                  onClick={handleViewIndirectApplications}
+                  className="w-full justify-between"
+                >
+                  Indirect Applications
+                  <List size={16} />
+                </Button>
+              )}
+
             {hasPermission(PERMISSIONS.VIEW_POTENTIAL_CANDIDATES) && (
               <Button
                 variant="outline"
@@ -92,14 +109,15 @@ const JobActions = ({ job }: JobActionsProps) => {
             )}
 
             {hasPermission(PERMISSIONS.VIEW_SELECTED_CANDIDATES) && (
-              <Button
-                variant="outline"
-                onClick={() => {}}
-                className="w-full justify-between"
-              >
-                Selected Applicants
-                <UserCheck size={16} />
-              </Button>
+              // <Button
+              //   variant="outline"
+              //   onClick={() => {}}
+              //   className="w-full justify-between"
+              // >
+              //   Selected Applicants
+              //   <UserCheck size={16} />
+              // </Button>
+              <></>
             )}
 
             {hasPermission(PERMISSIONS.VIEW_JOB_SETTINGS) && (

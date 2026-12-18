@@ -141,3 +141,29 @@ export interface OfferPayload {
 export interface MessageFormData {
   message_body: string;
 }
+
+export interface IndirectApplication {
+  id: number;
+  job_id: number;
+  applicant_name: string;
+  applicant_email: string | null;
+  phone: string | null;
+  application_type: string;
+  notes: string | null;
+  job: {
+    id: number;
+    name: string;
+  };
+  attachments: unknown[];
+  created_at: string;
+}
+
+export interface IndirectApplicationsResponse {
+  success: boolean;
+  message: string;
+  data: IndirectApplication[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}

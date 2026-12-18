@@ -84,6 +84,7 @@ import PreviewJobs from "./pages/app/jobs/preview-ekazi/PreviewJobs";
 import FormsPage from "./pages/app/forms/FormsPage";
 import NotificationsPage from "./pages/app/notifications/NotificationsPage";
 import MessagesPage from "./pages/app/messages/MessagesPage";
+import IndirectApplications from "./pages/app/applications/IndirectApplications";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -144,12 +145,17 @@ const App = () => {
                           path="profile/create"
                           element={<CreateProfile />}
                         />
-                        <Route path="profile/edit" element={<CreateProfile />} />
+                        <Route
+                          path="profile/edit"
+                          element={<CreateProfile />}
+                        />
                       </Route>
 
                       {/* Jobs */}
                       <Route
-                        element={<RoleRoute permission={PERMISSIONS.VIEW_JOBS} />}
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_JOBS} />
+                        }
                       >
                         <Route path="jobs" element={<JobsPage />} />
                         <Route
@@ -159,12 +165,16 @@ const App = () => {
                         <Route path="jobs/:id" element={<JobDetails />} />
                       </Route>
                       <Route
-                        element={<RoleRoute permission={PERMISSIONS.POST_JOB} />}
+                        element={
+                          <RoleRoute permission={PERMISSIONS.POST_JOB} />
+                        }
                       >
                         <Route path="jobs/create" element={<CreateJob />} />
                       </Route>
                       <Route
-                        element={<RoleRoute permission={PERMISSIONS.EDIT_JOB} />}
+                        element={
+                          <RoleRoute permission={PERMISSIONS.EDIT_JOB} />
+                        }
                       >
                         <Route path="jobs/:id/setup" element={<CreateJob />} />
                       </Route>
@@ -182,6 +192,10 @@ const App = () => {
                         <Route
                           path="jobs/:id/applications/:stage"
                           element={<JobApplications />}
+                        />
+                        <Route
+                          path="jobs/:id/indirect-applications"
+                          element={<IndirectApplications />}
                         />
                       </Route>
                       <Route
@@ -203,7 +217,10 @@ const App = () => {
                           <RoleRoute permission={PERMISSIONS.VIEW_JOBSEEKERS} />
                         }
                       >
-                        <Route path="job-seekers" element={<JobseekersPage />} />
+                        <Route
+                          path="job-seekers"
+                          element={<JobseekersPage />}
+                        />
                       </Route>
                       <Route
                         element={
@@ -272,6 +289,10 @@ const App = () => {
                             path="clients/:clientId/jobs/:id/applications/:stage"
                             element={<JobApplications />}
                           />
+                          <Route
+                            path="clients/:clientId/jobs/:id/indirect-applications"
+                            element={<IndirectApplications />}
+                          />
                         </Route>
                         <Route
                           element={
@@ -289,23 +310,31 @@ const App = () => {
                       {/* End client */}
 
                       <Route
-                        element={<RoleRoute permission={PERMISSIONS.VIEW_TASKS} />}
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_TASKS} />
+                        }
                       >
                         <Route path="tasks" element={<TasksPage />} />
                       </Route>
                       <Route
-                        element={<RoleRoute permission={PERMISSIONS.VIEW_STAFF} />}
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_STAFF} />
+                        }
                       >
                         <Route path="staff" element={<StaffPage />} />
                       </Route>
                       <Route
-                        element={<RoleRoute permission={PERMISSIONS.VIEW_FORMS} />}
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_FORMS} />
+                        }
                       >
                         <Route path="forms" element={<FormsPage />} />
                       </Route>
                       <Route
                         element={
-                          <RoleRoute permission={PERMISSIONS.VIEW_SUBSCRIPTION} />
+                          <RoleRoute
+                            permission={PERMISSIONS.VIEW_SUBSCRIPTION}
+                          />
                         }
                       >
                         <Route
@@ -335,17 +364,19 @@ const App = () => {
                 </Route>
 
                 {/* Admin routes */}
-                <Route
-                  element={
-                    <RoleRoute roles={[ROLES.ADMIN]} />
-                  }
-                >
+                <Route element={<RoleRoute roles={[ROLES.ADMIN]} />}>
                   <Route element={<AdminLayout />}>
                     <Route path="/admin">
                       <Route path="dashboard" element={<AdminDashboard />} />
 
-                      <Route path="employers" element={<AdminEmployersPage />} />
-                      <Route path="employers/:id" element={<EmployerDetails />} />
+                      <Route
+                        path="employers"
+                        element={<AdminEmployersPage />}
+                      />
+                      <Route
+                        path="employers/:id"
+                        element={<EmployerDetails />}
+                      />
 
                       <Route
                         path="recruiters"
@@ -372,7 +403,10 @@ const App = () => {
                       <Route path="jobs" element={<AdminJobsPage />} />
 
                       <Route path="articles" element={<AdminArticlesPage />} />
-                      <Route path="articles/create" element={<CreateArticle />} />
+                      <Route
+                        path="articles/create"
+                        element={<CreateArticle />}
+                      />
                       <Route
                         path="articles/:id/edit"
                         element={<UpdateArticle />}
@@ -389,7 +423,10 @@ const App = () => {
                         <Route path="regions" element={<Regions />} />
                         <Route path="industries" element={<Industries />} />
                         <Route path="languages" element={<Languages />} />
-                        <Route path="language-read" element={<LanguageRead />} />
+                        <Route
+                          path="language-read"
+                          element={<LanguageRead />}
+                        />
                         <Route
                           path="language-speak"
                           element={<LanguageSpeak />}
@@ -413,8 +450,14 @@ const App = () => {
                         <Route path="softwares" element={<Softwares />} />
                         <Route path="tools" element={<Tools />} />
                         <Route path="cultures" element={<Cultures />} />
-                        <Route path="personalities" element={<Personalities />} />
-                        <Route path="proficiencies" element={<Proficiencies />} />
+                        <Route
+                          path="personalities"
+                          element={<Personalities />}
+                        />
+                        <Route
+                          path="proficiencies"
+                          element={<Proficiencies />}
+                        />
                         <Route path="genders" element={<Genders />} />
                         <Route path="positions" element={<Positions />} />
                         <Route
@@ -426,7 +469,10 @@ const App = () => {
                           path="experience-levels"
                           element={<ExperienceLevels />}
                         />
-                        <Route path="salary-ranges" element={<SalaryRanges />} />
+                        <Route
+                          path="salary-ranges"
+                          element={<SalaryRanges />}
+                        />
                         <Route
                           path="company-sizes"
                           element={<CompanySizes />}
