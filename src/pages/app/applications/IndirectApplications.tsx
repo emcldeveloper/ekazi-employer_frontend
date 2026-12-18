@@ -39,7 +39,7 @@ const IndirectApplications = () => {
   const { data: job } = useJob(jobId);
 
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(25);
 
   const { data: applicationsData, isLoading } = useIndirectApplications({
     jobId,
@@ -63,9 +63,7 @@ const IndirectApplications = () => {
             <CardTitle className="text-2xl font-bold">
               {title ? capitalizeText(title) : ""}
             </CardTitle>
-            <CardDescription>
-              Indirect applications ({total})
-            </CardDescription>
+            <CardDescription>Indirect applications ({total})</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Table>

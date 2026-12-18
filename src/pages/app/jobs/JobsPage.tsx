@@ -68,7 +68,7 @@ const JobsPage = () => {
   });
 
   const jobs = jobsData?.data ?? [];
-  const totalJobs = jobsData?.total ?? 0;
+  const totalJobs = jobsData?.stats?.total_jobs ?? 0;
   const activeJobs = jobsData?.stats?.active_jobs ?? 0;
   const expiredJobs = jobsData?.stats?.expired_jobs ?? 0;
   const publishedJobs = jobsData?.stats?.published_jobs ?? 0;
@@ -287,9 +287,9 @@ const JobsPage = () => {
           {/* Pagination */}
           {jobs.length > 0 && (
             <DataPagination
-              page={jobsData?.page}
-              perPage={jobsData?.limit}
-              totalPages={jobsData?.totalPages}
+              page={jobsData?.pagination?.page}
+              perPage={jobsData?.pagination?.limit}
+              totalPages={jobsData?.pagination?.totalPages}
               onPageChange={setPage}
               onPerPageChange={setPerPage}
             />
