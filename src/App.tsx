@@ -193,6 +193,14 @@ const App = () => {
                           path="jobs/:id/applications/:stage"
                           element={<JobApplications />}
                         />
+                      </Route>
+                      <Route
+                        element={
+                          <RoleRoute
+                            permission={PERMISSIONS.VIEW_INDIRECT_APPLICATIONS}
+                          />
+                        }
+                      >
                         <Route
                           path="jobs/:id/indirect-applications"
                           element={<IndirectApplications />}
@@ -235,18 +243,28 @@ const App = () => {
                         element={
                           <RoleRoute
                             accountTypes={["recruiter"]}
-                            permission={PERMISSIONS.VIEW_CLIENT}
+                            permission={PERMISSIONS.VIEW_CLIENTS}
                           />
                         }
                       >
                         <Route path="clients" element={<ClientsPage />} />
                         <Route
-                          path="clients/:clientId"
-                          element={<ClientDetails />}
-                        />
+                          element={
+                            <RoleRoute
+                              permission={PERMISSIONS.VIEW_CLIENT_DETAILS}
+                            />
+                          }
+                        >
+                          <Route
+                            path="clients/:clientId"
+                            element={<ClientDetails />}
+                          />
+                        </Route>
                         <Route
                           element={
-                            <RoleRoute permission={PERMISSIONS.POST_JOB} />
+                            <RoleRoute
+                              permission={PERMISSIONS.CREATE_CLIENT_JOB}
+                            />
                           }
                         >
                           <Route
@@ -289,6 +307,16 @@ const App = () => {
                             path="clients/:clientId/jobs/:id/applications/:stage"
                             element={<JobApplications />}
                           />
+                        </Route>
+                        <Route
+                          element={
+                            <RoleRoute
+                              permission={
+                                PERMISSIONS.VIEW_INDIRECT_APPLICATIONS
+                              }
+                            />
+                          }
+                        >
                           <Route
                             path="clients/:clientId/jobs/:id/indirect-applications"
                             element={<IndirectApplications />}
@@ -343,16 +371,23 @@ const App = () => {
                         />
                       </Route>
 
-                      {/* Same permission the sidebar uses for these items */}
                       <Route
                         element={
-                          <RoleRoute permission={PERMISSIONS.VIEW_SETTINGS} />
+                          <RoleRoute permission={PERMISSIONS.VIEW_MESSAGES} />
                         }
                       >
                         <Route
                           path="correspondences"
                           element={<MessagesPage />}
                         />
+                      </Route>
+
+                      {/* Same permission the sidebar uses for these items */}
+                      <Route
+                        element={
+                          <RoleRoute permission={PERMISSIONS.VIEW_SETTINGS} />
+                        }
+                      >
                         <Route
                           path="notifications"
                           element={<NotificationsPage />}

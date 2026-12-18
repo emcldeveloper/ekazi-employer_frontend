@@ -198,8 +198,15 @@ const CreateJob = () => {
     return null;
   }
 
-  if (!hasPermission(isNewJob ? PERMISSIONS.POST_JOB : PERMISSIONS.EDIT_JOB)) {
-    return <Navigate to="/app/jobs" replace />;
+  // Creating a job for a recruiter's client has its own permission.
+  const requiredPermission = !isNewJob
+    ? PERMISSIONS.EDIT_JOB
+    : clientId !== null
+      ? PERMISSIONS.CREATE_CLIENT_JOB
+      : PERMISSIONS.POST_JOB;
+
+  if (!hasPermission(requiredPermission)) {
+    return <Navigate to={clientId !== null ? basePath : "/app/jobs"} replace />;
   }
 
   // A recruiter's client job opened via /app/jobs/:id/setup moves to the

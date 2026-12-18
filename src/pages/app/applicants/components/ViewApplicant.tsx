@@ -39,10 +39,13 @@ const ViewApplicant = ({ applicantId, userId, name }: ViewJobseekerProps) => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
-  const { hasPermission } = useRolePermissions();
+  const { hasPermission, hasAllPermissions } = useRolePermissions();
 
-  // Same permission that guards the correspondences route.
-  const messageAction = hasPermission(PERMISSIONS.VIEW_SETTINGS) && (
+  // Creating a thread opens the correspondences page, so both are needed.
+  const messageAction = hasAllPermissions([
+    PERMISSIONS.VIEW_MESSAGES,
+    PERMISSIONS.CREATE_MESSAGE,
+  ]) && (
     <StartThreadDialog
       recipient={{
         userId: userId ?? applicantId,
@@ -53,6 +56,10 @@ const ViewApplicant = ({ applicantId, userId, name }: ViewJobseekerProps) => {
       }
     />
   );
+
+  if (!hasPermission(PERMISSIONS.VIEW_APPLICANT_DETAILS)) {
+    return null;
+  }
 
   return (
     <>
@@ -79,7 +86,7 @@ const ViewApplicant = ({ applicantId, userId, name }: ViewJobseekerProps) => {
 
             <DrawerFooter>
               <div className="flex items-center gap-2">
-                {hasPermission(PERMISSIONS.SHORTLIST_JOBSEEKER) && (
+                {hasPermission(PERMISSIONS.SHORTLIST_APPLICANTS) && (
                   <ShortlistJobseeker jobseekerId={applicantId} />
                 )}
 

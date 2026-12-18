@@ -30,6 +30,8 @@ const JobActions = ({ job }: JobActionsProps) => {
   const hasAnyActionPermission =
     hasPermission(PERMISSIONS.PUBLISH_JOB) ||
     hasPermission(PERMISSIONS.VIEW_JOB_APPLICATIONS) ||
+    (Boolean(indirectApplication) &&
+      hasPermission(PERMISSIONS.VIEW_INDIRECT_APPLICATIONS)) ||
     hasPermission(PERMISSIONS.VIEW_POTENTIAL_CANDIDATES) ||
     hasPermission(PERMISSIONS.VIEW_SELECTED_CANDIDATES) ||
     hasPermission(PERMISSIONS.VIEW_JOB_SETTINGS) ||
@@ -86,7 +88,7 @@ const JobActions = ({ job }: JobActionsProps) => {
             )}
 
             {indirectApplication &&
-              hasPermission(PERMISSIONS.VIEW_JOB_APPLICATIONS) && (
+              hasPermission(PERMISSIONS.VIEW_INDIRECT_APPLICATIONS) && (
                 <Button
                   variant="outline"
                   onClick={handleViewIndirectApplications}

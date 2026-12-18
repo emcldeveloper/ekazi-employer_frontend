@@ -56,9 +56,11 @@ const Evaluation = () => {
         <CardDescription>
           Manage questions used to evaluate candidates.
         </CardDescription>
-        <CardAction>
-          <AddEvaluationQuestion />
-        </CardAction>
+        {hasPermission(PERMISSIONS.CREATE_FORM_QUESTION) && (
+          <CardAction>
+            <AddEvaluationQuestion />
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -113,15 +115,15 @@ const Evaluation = () => {
 
                   <TableCell className="text-right">
                     <div>
-                      <ViewEvaluationQuestion questionId={question.id} />
+                      {hasPermission(PERMISSIONS.VIEW_FORM_DETAILS) && (
+                        <ViewEvaluationQuestion questionId={question.id} />
+                      )}
 
-                      {hasPermission(
-                        PERMISSIONS.UPDATE_EVALUATION_QUESTION,
-                      ) && <UpdateEvaluationQuestion question={question} />}
+                      {hasPermission(PERMISSIONS.UPDATE_FORM_QUESTION) && (
+                        <UpdateEvaluationQuestion question={question} />
+                      )}
 
-                      {hasPermission(
-                        PERMISSIONS.DELETE_EVALUATION_QUESTION,
-                      ) && (
+                      {hasPermission(PERMISSIONS.DELETE_FORM_QUESTION) && (
                         <DeleteEvaluationQuestion questionId={question.id} />
                       )}
                     </div>

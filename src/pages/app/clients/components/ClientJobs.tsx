@@ -22,6 +22,8 @@ import {
 import { DataPagination } from "@/components/data-pagination";
 
 import type { Job } from "@/@types/job";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 import {
   capitalizeText,
   formatDate,
@@ -61,6 +63,8 @@ const ClientJobs = ({
   setPerPage,
   totalPages,
 }: ClientJobsProps) => {
+  const { hasPermission } = useRolePermissions();
+
   return (
     <Card>
       <CardContent>
@@ -121,7 +125,8 @@ const ClientJobs = ({
                           ? "No jobs match your search."
                           : "No jobs have been created for this client yet."}
                       </p>
-                      {!debouncedSearch && (
+                      {!debouncedSearch &&
+                        hasPermission(PERMISSIONS.CREATE_CLIENT_JOB) && (
                         <Button asChild size="sm">
                           <Link to={`/app/clients/${clientId}/jobs/create`}>
                             Create Job For Client
@@ -147,11 +152,15 @@ const ClientJobs = ({
                     <TableCell>{getTotalApplications(job)}</TableCell>
                     <TableCell>
                       <div className="flex justify-end">
-                        <Button asChild variant="link" size="sm">
-                          <Link to={`/app/clients/${clientId}/jobs/${job.id}`}>
-                            View
-                          </Link>
-                        </Button>
+                        {hasPermission(PERMISSIONS.VIEW_JOBS) && (
+                          <Button asChild variant="link" size="sm">
+                            <Link
+                              to={`/app/clients/${clientId}/jobs/${job.id}`}
+                            >
+                              View
+                            </Link>
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

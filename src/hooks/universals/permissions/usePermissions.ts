@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 export const usePermissions = ({
   search = "",
   page = 1,
-  limit = 50,
+  limit = 100,
   guard_name = "",
 }) => {
   return useQuery({

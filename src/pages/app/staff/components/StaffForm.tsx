@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -7,14 +7,25 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { getErrorMessage } from "@/utils/axios-helpers";
 import { useCreateStaff, useUpdateStaff } from "@/hooks/staff";
-import type { ClientStaff, Permission, StaffPayload } from "@/@types/staff";
+import type { ClientStaff, StaffPayload } from "@/@types/staff";
+import type { Permission as GuardedPermission } from "@/@types/universals/permissions";
 import { usePermissions } from "@/hooks/universals/permissions";
+
+// Permissions under the "web" guard belong to the legacy system.
+const LEGACY_GUARD_NAME = "web";
+
+const formatLabel = (value: string) => {
+  const text = value.replace(/[-_]/g, " ").trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 
 type UserFormProps = {
   staff?: ClientStaff;
@@ -46,50 +57,61 @@ const StaffForm = ({ staff, onLoadingChange }: UserFormProps) => {
     onLoadingChange?.(isPending);
   }, [isPending, onLoadingChange]);
 
-  const { data: permissionsData } = usePermissions({ guard_name: "new" });
-  const permissions = permissionsData?.data ?? [];
+  const { data: permissionsData } = usePermissions({});
+
+  const permissionGroups = useMemo(() => {
+    const permissions: GuardedPermission[] = permissionsData?.data ?? [];
+    const groups = new Map<string, GuardedPermission[]>();
+
+    permissions
+      .filter((permission) => permission.guardName !== LEGACY_GUARD_NAME)
+      .forEach((permission) => {
+        const guard = permission.guardName || "other";
+        groups.set(guard, [...(groups.get(guard) ?? []), permission]);
+      });
+
+    return Array.from(groups, ([guardName, items]) => ({
+      guardName,
+      permissions: items,
+    }));
+  }, [permissionsData]);
 
   const selectedPermissions = watch("user_permissions") ?? [];
 
-  const handlePermissionChange = (permission: Permission, checked: boolean) => {
-    const permissionId = Number(permission.id);
+  const isSelected = (permission: GuardedPermission) =>
+    selectedPermissions.some(
+      (selected) => selected.permission_id === Number(permission.id),
+    );
+
+  const updatePermissions = (
+    permissionsToUpdate: GuardedPermission[],
+    checked: boolean,
+  ) => {
+    const ids = permissionsToUpdate.map((permission) => Number(permission.id));
     const currentPermissions = getValues("user_permissions") ?? [];
+    const remaining = currentPermissions.filter(
+      (item) => !ids.includes(item.permission_id),
+    );
 
-    if (checked) {
-      if (
-        currentPermissions.some((item) => item.permission_id === permissionId)
-      ) {
-        return;
-      }
-
-      setValue(
-        "user_permissions",
-        [
-          ...currentPermissions,
-          {
-            permission_id: permissionId,
-            type: "allow",
-          },
-        ],
-        {
-          shouldDirty: true,
-          shouldTouch: true,
-          shouldValidate: true,
-        },
-      );
-    } else {
-      setValue(
-        "user_permissions",
-        currentPermissions.filter(
-          (item) => item.permission_id !== permissionId,
-        ),
-        {
-          shouldDirty: true,
-          shouldTouch: true,
-          shouldValidate: true,
-        },
-      );
-    }
+    setValue(
+      "user_permissions",
+      checked
+        ? [
+            ...currentPermissions,
+            ...ids
+              .filter(
+                (id) =>
+                  !currentPermissions.some((item) => item.permission_id === id),
+              )
+              .map((id) => ({ permission_id: id, type: "allow" as const })),
+          ]
+        : remaining,
+      {
+        shouldDirty: true,
+        shouldTouch: true,
+        shouldValidate: true,
+      },
+    );
   };
 
   useEffect(() => {
@@ -241,24 +263,57 @@ const StaffForm = ({ staff, onLoadingChange }: UserFormProps) => {
         </Field>
       </FieldGroup>
 
-      <FieldGroup className="grid grid-cols-2 gap-3">
-        {permissions.map((permission: Permission) => (
-          <Field key={permission.id} orientation="horizontal">
-            <Checkbox
-              checked={selectedPermissions.some(
-                (selected) => selected.permission_id === Number(permission.id),
-              )}
-              onCheckedChange={(checked) =>
-                handlePermissionChange(permission, checked === true)
-              }
-            />
+      <FieldSet>
+        <FieldLegend>Permissions</FieldLegend>
 
-            <FieldLabel>
-              {permission.name.replace(/^emp-/, "").replace(/-/g, " ")}
-            </FieldLabel>
-          </Field>
-        ))}
-      </FieldGroup>
+        <div className="flex flex-col gap-4">
+          {permissionGroups.map((group) => {
+            const groupId = `permission-group-${group.guardName}`;
+            const allSelected = group.permissions.every(isSelected);
+
+            return (
+              <section
+                key={group.guardName}
+                className="rounded-md border border-border p-3"
+              >
+                <Field orientation="horizontal">
+                  <Checkbox
+                    id={groupId}
+                    checked={allSelected}
+                    onCheckedChange={(checked) =>
+                      updatePermissions(group.permissions, checked === true)
+                    }
+                  />
+                  <FieldLabel htmlFor={groupId}>
+                    {formatLabel(group.guardName)}
+                  </FieldLabel>
+                </Field>
+
+                <div className="mt-3 grid grid-cols-2 gap-3 pl-6">
+                  {group.permissions.map((permission) => {
+                    const permissionId = `permission-${permission.id}`;
+
+                    return (
+                      <Field key={permission.id} orientation="horizontal">
+                        <Checkbox
+                          id={permissionId}
+                          checked={isSelected(permission)}
+                          onCheckedChange={(checked) =>
+                            updatePermissions([permission], checked === true)
+                          }
+                        />
+                        <FieldLabel htmlFor={permissionId}>
+                          {formatLabel(permission.name.replace(/^emp-/, ""))}
+                        </FieldLabel>
+                      </Field>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </FieldSet>
     </form>
   );
 };

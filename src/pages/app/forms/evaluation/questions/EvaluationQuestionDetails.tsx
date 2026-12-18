@@ -22,6 +22,8 @@ import CreateQuestionCriteria from "../criterias/CreateQuestionCriteria";
 import UpdateQuestionCriteria from "../criterias/UpdateQuestionCriteria";
 import type { QuestionCriteria } from "@/@types/forms";
 import { DeleteQuestionCriteria } from "../criterias/DeleteQuestionCriteria";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 
 interface EvaluationQuestionDetailsProps {
   questionId: number;
@@ -31,6 +33,10 @@ const EvaluationQuestionDetails = ({
   questionId,
 }: EvaluationQuestionDetailsProps) => {
   const { data: question, isLoading } = useEvaluationQuestion(questionId);
+  const { hasPermission } = useRolePermissions();
+
+  const canEditCriteria = hasPermission(PERMISSIONS.EDIT_CRITERIA);
+  const canDeleteCriteria = hasPermission(PERMISSIONS.DELETE_CRITERIA);
 
   console.log(question);
 
@@ -58,9 +64,11 @@ const EvaluationQuestionDetails = ({
           <CardDescription>
             Define the criteria used to evaluate candidate responses.
           </CardDescription>
-          <CardAction>
-            <CreateQuestionCriteria questionId={questionId} />
-          </CardAction>
+          {hasPermission(PERMISSIONS.CREATE_CRITERIA) && (
+            <CardAction>
+              <CreateQuestionCriteria questionId={questionId} />
+            </CardAction>
+          )}
         </CardHeader>
         <CardContent>
           <Table>
@@ -95,8 +103,12 @@ const EvaluationQuestionDetails = ({
 
                     <TableCell className="text-right">
                       <div>
-                        <UpdateQuestionCriteria criteria={criteria} />
-                        <DeleteQuestionCriteria criteriaId={criteria?.id} />
+                        {canEditCriteria && (
+                          <UpdateQuestionCriteria criteria={criteria} />
+                        )}
+                        {canDeleteCriteria && (
+                          <DeleteQuestionCriteria criteriaId={criteria?.id} />
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

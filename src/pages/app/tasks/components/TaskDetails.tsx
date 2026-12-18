@@ -19,12 +19,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/utils/helpers";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 
 interface TaskDetailsProps {
   task: any;
 }
 
 const TaskDetails = ({ task }: TaskDetailsProps) => {
+  const { hasPermission } = useRolePermissions();
+
   return (
     <div className="px-4 space-y-6">
       {/* Header */}
@@ -118,11 +122,13 @@ const TaskDetails = ({ task }: TaskDetailsProps) => {
               <EmptyTitle className="text-sm">No Comments</EmptyTitle>
             </EmptyHeader>
 
-            <EmptyContent className="flex-row justify-center gap-2">
-              <Button size="sm" variant="link">
-                Add Comment
-              </Button>
-            </EmptyContent>
+            {hasPermission(PERMISSIONS.COMMENT_TASK) && (
+              <EmptyContent className="flex-row justify-center gap-2">
+                <Button size="sm" variant="link">
+                  Add Comment
+                </Button>
+              </EmptyContent>
+            )}
           </Empty>
         </TabsContent>
 
@@ -135,11 +141,13 @@ const TaskDetails = ({ task }: TaskDetailsProps) => {
               <EmptyTitle className="text-sm">No Attachments</EmptyTitle>
             </EmptyHeader>
 
-            <EmptyContent className="flex-row justify-center gap-2">
-              <Button size="sm" variant="link">
-                Add File
-              </Button>
-            </EmptyContent>
+            {hasPermission(PERMISSIONS.UPLOAD_TASK_FILES) && (
+              <EmptyContent className="flex-row justify-center gap-2">
+                <Button size="sm" variant="link">
+                  Add File
+                </Button>
+              </EmptyContent>
+            )}
           </Empty>
         </TabsContent>
       </Tabs>

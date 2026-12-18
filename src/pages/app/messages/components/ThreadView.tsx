@@ -57,6 +57,8 @@ import {
   toList,
 } from "../utils";
 import MessageComposer from "./MessageComposer";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 
 /** Start a new timestamped block when messages are more than an hour apart. */
 const BLOCK_GAP_MS = 60 * 60 * 1000;
@@ -100,6 +102,7 @@ const ThreadView = ({
   currentUserId,
   onBack,
 }: ThreadViewProps) => {
+  const { hasPermission } = useRolePermissions();
   const { data: threadResponse } = useSingleThread(threadId);
   const {
     data: messagesResponse,
@@ -384,7 +387,9 @@ const ThreadView = ({
         )}
       </div>
 
-      <MessageComposer threadId={threadId} />
+      {hasPermission(PERMISSIONS.REPLY_MESSAGE) && (
+        <MessageComposer threadId={threadId} />
+      )}
     </>
   );
 };

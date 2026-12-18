@@ -11,11 +11,14 @@ export const PERMISSIONS = {
   POST_JOB: "post-job",
   EDIT_JOB: "edit-job",
   PUBLISH_JOB: "publish-job",
-  VIEW_JOB_APPLICATIONS: "view-job-applications",
   VIEW_POTENTIAL_CANDIDATES: "view-potential-candidates",
   VIEW_SELECTED_CANDIDATES: "view-selected-candidates",
   VIEW_JOB_SETTINGS: "job-settings",
   DELETE_JOB: "delete-job",
+
+  // application
+  VIEW_JOB_APPLICATIONS: "view-job-applications",
+  VIEW_INDIRECT_APPLICATIONS: "view-indirect-applications",
 
   // Job seekers
   VIEW_JOBSEEKERS: "view-jobseekers",
@@ -29,6 +32,12 @@ export const PERMISSIONS = {
   SHORTLIST_APPLICANTS: "shortlist-applicant",
   COLLECT_APPLICANTS_CV: "collect-applicant-cv",
 
+  // messages/correspondences
+  VIEW_MESSAGES: "view-messages",
+  CREATE_MESSAGE: "create-messages",
+  REPLY_MESSAGE: "reply-message",
+  DELETE_MESSAGE: "delete-messages",
+
   // Tasks
   VIEW_TASKS: "view-tasks",
   CREATE_TASK: "create-task",
@@ -38,22 +47,29 @@ export const PERMISSIONS = {
   UPLOAD_TASK_FILES: "upload-task-files",
 
   // Clients
-  VIEW_CLIENT: "view-clients",
+  VIEW_CLIENTS: "view-clients",
+  VIEW_CLIENT_DETAILS: "view-client-details",
   CREATE_CLIENT: "create-client",
   EDIT_CLIENT: "edit-client",
   DELETE_CLIENT: "delete-client",
+  CREATE_CLIENT_JOB: "create-client-job",
 
   // Staff
   VIEW_STAFF: "view-staff",
   CREATE_STAFF: "create-staff",
   EDIT_STAFF: "edit-staff",
   DELETE_STAFF: "delete-staff",
+  DEACTIVATE_STAFF: "deactivate-staff",
 
   // Forms
   VIEW_FORMS: "view-forms",
-  CREATE_EVALUATION_QUESTION: "create-evaluation-question",
-  UPDATE_EVALUATION_QUESTION: "edit-evaluation-question",
-  DELETE_EVALUATION_QUESTION: "delete-evaluation-question",
+  VIEW_FORM_DETAILS: "view-form-details",
+  CREATE_FORM_QUESTION: "create-form-question",
+  UPDATE_FORM_QUESTION: "edit-form-question",
+  DELETE_FORM_QUESTION: "delete-form-question",
+  CREATE_CRITERIA: "create-criteria",
+  EDIT_CRITERIA: "edit-criteria",
+  DELETE_CRITERIA: "delete-criteria",
 
   // Subscription
   VIEW_SUBSCRIPTION: "view-subscription",

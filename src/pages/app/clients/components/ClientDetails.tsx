@@ -26,6 +26,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { useClient, useClientJobs } from "@/hooks/clients";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 import type { RecruiterClient } from "@/@types/clients";
 import type { Job } from "@/@types/job";
 import { BASE_URL, DEFAULT_IMG, IMG_BASE } from "@/config/config";
@@ -68,6 +70,8 @@ const ClientDetails = () => {
   const [search, setSearch] = useState("");
 
   const debouncedSearch = useDebounce(search, 500);
+
+  const { hasPermission } = useRolePermissions();
 
   const { data: client, isLoading, isError } = useClient(id);
 
@@ -216,12 +220,16 @@ const ClientDetails = () => {
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <UpdateClient clientId={id} withLabel />
-              <Button asChild>
-                <Link to={`/app/clients/${clientId}/jobs/create`}>
-                  Create Job For Client
-                </Link>
-              </Button>
+              {hasPermission(PERMISSIONS.EDIT_CLIENT) && (
+                <UpdateClient clientId={id} withLabel />
+              )}
+              {hasPermission(PERMISSIONS.CREATE_CLIENT_JOB) && (
+                <Button asChild>
+                  <Link to={`/app/clients/${clientId}/jobs/create`}>
+                    Create Job For Client
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
         </CardContent>

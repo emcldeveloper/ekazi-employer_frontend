@@ -89,13 +89,13 @@ const navItems: NavItem[] = [
     title: "Correspondences",
     url: "/app/correspondences",
     icon: MessageCircle,
-    permission: PERMISSIONS.VIEW_SETTINGS,
+    permission: PERMISSIONS.VIEW_MESSAGES,
   },
   {
     title: "Clients",
     url: "/app/clients",
     icon: BriefcaseBusiness,
-    permission: PERMISSIONS.VIEW_CLIENT,
+    permission: PERMISSIONS.VIEW_CLIENTS,
     accountTypes: ["recruiter"],
   },
   {

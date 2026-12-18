@@ -22,6 +22,8 @@ import { DataPagination } from "@/components/data-pagination";
 
 import { useClients } from "@/hooks/clients";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 import type { RecruiterClientListItem } from "@/@types/clients";
 import { formatDate } from "@/utils/helpers";
 import CreateClient from "./components/CreateClient";
@@ -39,6 +41,8 @@ const ClientsPage = () => {
   const [search, setSearch] = useState("");
 
   const debouncedSearch = useDebounce(search, 500);
+
+  const { hasPermission } = useRolePermissions();
 
   const { data: clientsData, isLoading } = useClients({
     page,
@@ -79,7 +83,7 @@ const ClientsPage = () => {
                 </InputGroup>
               </div>
 
-              <CreateClient />
+              {hasPermission(PERMISSIONS.CREATE_CLIENT) && <CreateClient />}
             </div>
 
             <Table>
@@ -127,16 +131,22 @@ const ClientsPage = () => {
 
                       <TableCell>
                         <div className="flex items-center justify-end gap-1">
-                          <Button asChild size="sm" variant="link">
-                            <Link to={`/app/clients/${client.id}`}>View</Link>
-                          </Button>
+                          {hasPermission(PERMISSIONS.VIEW_CLIENT_DETAILS) && (
+                            <Button asChild size="sm" variant="link">
+                              <Link to={`/app/clients/${client.id}`}>View</Link>
+                            </Button>
+                          )}
 
-                          <UpdateClient clientId={client.id} />
+                          {hasPermission(PERMISSIONS.EDIT_CLIENT) && (
+                            <UpdateClient clientId={client.id} />
+                          )}
 
-                          <DeleteClient
-                            clientId={client.id}
-                            clientName={client.client_name}
-                          />
+                          {hasPermission(PERMISSIONS.DELETE_CLIENT) && (
+                            <DeleteClient
+                              clientId={client.id}
+                              clientName={client.client_name}
+                            />
+                          )}
                         </div>
                       </TableCell>
                     </TableRow>

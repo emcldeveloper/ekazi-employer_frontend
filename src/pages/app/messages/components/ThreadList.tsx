@@ -34,6 +34,8 @@ import {
   getUserName,
 } from "../utils";
 import StartThreadDialog from "./StartThreadDialog";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 
 export type ThreadFilter = "all" | "unread";
 
@@ -73,6 +75,9 @@ const ThreadList = ({
   hasAnyThreads,
   onThreadCreated,
 }: ThreadListProps) => {
+  const { hasPermission } = useRolePermissions();
+  const canCreateMessage = hasPermission(PERMISSIONS.CREATE_MESSAGE);
+
   const renderBody = () => {
     if (isLoading) {
       return (
@@ -111,9 +116,11 @@ const ThreadList = ({
               Start a conversation with a jobseeker and it will appear here.
             </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent>
-            <StartThreadDialog onCreated={onThreadCreated} />
-          </EmptyContent>
+          {canCreateMessage && (
+            <EmptyContent>
+              <StartThreadDialog onCreated={onThreadCreated} />
+            </EmptyContent>
+          )}
         </Empty>
       );
     }

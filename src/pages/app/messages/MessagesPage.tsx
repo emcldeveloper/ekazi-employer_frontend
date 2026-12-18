@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/empty";
 import { useUser } from "@/hooks/auth";
 import { useThreads } from "@/hooks/correspondences";
+import { useRolePermissions } from "@/hooks/useRolePermissions";
+import { PERMISSIONS } from "@/constants/role-permissions";
 
 import StartThreadDialog from "./components/StartThreadDialog";
 import ThreadList, { type ThreadFilter } from "./components/ThreadList";
@@ -34,6 +36,8 @@ const MessagesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<ThreadFilter>("all");
+
+  const { hasPermission } = useRolePermissions();
 
   // `/auth/user` returns `{ success, message, data: AuthUser }`.
   const { data: userResponse } = useUser();
@@ -138,9 +142,11 @@ const MessagesPage = () => {
                   with a jobseeker.
                 </EmptyDescription>
               </EmptyHeader>
-              <EmptyContent>
-                <StartThreadDialog onCreated={selectThread} />
-              </EmptyContent>
+              {hasPermission(PERMISSIONS.CREATE_MESSAGE) && (
+                <EmptyContent>
+                  <StartThreadDialog onCreated={selectThread} />
+                </EmptyContent>
+              )}
             </Empty>
           )}
         </section>
