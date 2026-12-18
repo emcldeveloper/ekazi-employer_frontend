@@ -37,7 +37,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 
 import { useJobs } from "@/hooks/jobs";
-import { capitalizeText, formatDate } from "@/utils/helpers";
+import {
+  capitalizeText,
+  formatDate,
+  getTotalApplications,
+} from "@/utils/helpers";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Job } from "@/@types/job";
 import { DataPagination } from "@/components/data-pagination";
@@ -265,7 +269,7 @@ const JobsPage = () => {
                       )}
                     </TableCell>
                     <TableCell className="text-center">
-                      {job.total_applicants}
+                      {getTotalApplications(job)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button

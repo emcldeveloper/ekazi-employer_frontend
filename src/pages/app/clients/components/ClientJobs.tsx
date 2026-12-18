@@ -22,7 +22,11 @@ import {
 import { DataPagination } from "@/components/data-pagination";
 
 import type { Job } from "@/@types/job";
-import { capitalizeText, formatDate } from "@/utils/helpers";
+import {
+  capitalizeText,
+  formatDate,
+  getTotalApplications,
+} from "@/utils/helpers";
 
 type ClientJobsProps = {
   clientId: number;
@@ -144,7 +148,7 @@ const ClientJobs = ({
                         <Badge variant="secondary">Unpublished</Badge>
                       )}
                     </TableCell>
-                    <TableCell>{job.total_applicants ?? 0}</TableCell>
+                    <TableCell>{getTotalApplications(job)}</TableCell>
                     <TableCell>
                       <div className="flex justify-end">
                         <Button asChild variant="link" size="sm">

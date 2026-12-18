@@ -65,3 +65,16 @@ export const formatCurrency = (amount: number) =>
     currency: "TZS",
     maximumFractionDigits: 0,
   }).format(amount);
+
+// A job has either user or non-user applications, never both:
+// return whichever count is greater than 0.
+export const getTotalApplications = (job?: {
+  total_applicants?: number | null;
+  total_non_user_applicants?: number | null;
+}) => {
+  const totalApplicants = job?.total_applicants ?? 0;
+
+  return totalApplicants > 0
+    ? totalApplicants
+    : (job?.total_non_user_applicants ?? 0);
+};

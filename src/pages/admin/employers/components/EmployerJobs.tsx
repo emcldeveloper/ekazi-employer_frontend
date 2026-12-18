@@ -16,7 +16,11 @@ import {
 
 import { Card, CardContent } from "@/components/ui/card";
 import type { Job } from "@/@types/job";
-import { capitalizeText, formatDate } from "@/utils/helpers";
+import {
+  capitalizeText,
+  formatDate,
+  getTotalApplications,
+} from "@/utils/helpers";
 import ViewAdminJob from "../../jobs/components/ViewAdminJob";
 import { DataPagination } from "@/components/data-pagination";
 import type { Dispatch, SetStateAction } from "react";
@@ -121,7 +125,7 @@ const EmployerJobs = ({
                     )}
                   </TableCell>
                   <TableCell className="text-center">
-                    {job.total_applicants}
+                    {getTotalApplications(job)}
                   </TableCell>
                   <TableCell className="text-right">
                     <ViewAdminJob jobId={job.id} />

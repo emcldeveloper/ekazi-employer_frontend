@@ -36,7 +36,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
 
-import { capitalizeText, formatDate } from "@/utils/helpers";
+import {
+  capitalizeText,
+  formatDate,
+  getTotalApplications,
+} from "@/utils/helpers";
 import { useDebounce } from "@/hooks/useDebounce";
 import type { Job } from "@/@types/job";
 import { DataPagination } from "@/components/data-pagination";
@@ -232,7 +236,7 @@ const AdminJobsPage = () => {
                     </TableCell>
 
                     <TableCell className="text-center">
-                      {job?.total_applicants}
+                      {getTotalApplications(job)}
                     </TableCell>
 
                     <TableCell>{formatDate(job?.created_at)}</TableCell>

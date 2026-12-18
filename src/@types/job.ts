@@ -39,6 +39,7 @@ export interface Job {
   created_at: string;
   updated_at: string;
   total_applicants: number;
+  total_non_user_applicants: number;
   // Owner of the job: the company itself, or a recruiter's client
   client_id?: number;
   job_email: JobEmail;

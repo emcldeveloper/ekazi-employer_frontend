@@ -19,7 +19,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/utils/helpers";
+import { formatDate, getTotalApplications } from "@/utils/helpers";
 import { Button } from "@/components/ui/button";
 import BasicInfoForm from "../forms/BasicInfoForm";
 import { useState } from "react";
@@ -41,6 +41,8 @@ const BasicDetails = ({ job }: BasicDetailsProps) => {
   // job published status, 1 === true or 0 === false
   const publishedStatus = Number(job?.published);
 
+  const totalApplications = getTotalApplications(job);
+
   return (
     <div className="space-y-8">
       <div>
@@ -55,7 +57,7 @@ const BasicDetails = ({ job }: BasicDetailsProps) => {
 
             <Badge className="bg-blue-100 text-primary">
               <UsersIcon size={16} />
-              <p>{job?.total_applicants} Applications</p>
+              <p>{totalApplications} Applications</p>
             </Badge>
 
             {publishedStatus === 1 ? (

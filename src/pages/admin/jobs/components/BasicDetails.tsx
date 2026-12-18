@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { formatDate } from "@/utils/helpers";
+import { formatDate, getTotalApplications } from "@/utils/helpers";
 import { Separator } from "@/components/ui/separator";
 import type { Job } from "@/@types/job";
 
@@ -33,7 +33,7 @@ const BasicDetails = ({ job }: BasicDetailsProps) => {
 
             <Badge className="bg-blue-100 text-primary">
               <UsersIcon size={16} />
-              <p>{job?.total_applicants} Applications</p>
+              <p>{getTotalApplications(job)} Applications</p>
             </Badge>
 
             {publishedStatus === 1 ? (

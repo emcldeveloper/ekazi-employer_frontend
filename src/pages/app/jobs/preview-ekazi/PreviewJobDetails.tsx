@@ -5,6 +5,7 @@ import { IMG_BASE } from "@/constants";
 import type { ReactNode } from "react";
 import { useJob } from "@/hooks/jobs";
 import { Spinner } from "@/components/ui/spinner";
+import { getTotalApplications } from "@/utils/helpers";
 
 interface PreviewJobDetailsProps {
   jobId: number;
@@ -49,7 +50,7 @@ const PreviewJobDetails = ({ jobId }: PreviewJobDetailsProps) => {
 
         <div className="flex gap-1 items-center text-sm">
           <Users size={16} className="text-orange-500" />
-          <span>{job.total_applicants ?? 0}</span>
+          <span>{getTotalApplications(job)}</span>
           <span>Applicants</span>
         </div>
 
