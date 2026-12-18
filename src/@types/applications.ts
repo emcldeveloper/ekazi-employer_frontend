@@ -142,6 +142,12 @@ export interface MessageFormData {
   message_body: string;
 }
 
+export interface IndirectApplicationAttachment {
+  id: number;
+  file_path: string;
+  original_name: string | null;
+}
+
 export interface IndirectApplication {
   id: number;
   job_id: number;
@@ -154,7 +160,7 @@ export interface IndirectApplication {
     id: number;
     name: string;
   };
-  attachments: unknown[];
+  attachments: IndirectApplicationAttachment[];
   created_at: string;
 }
 

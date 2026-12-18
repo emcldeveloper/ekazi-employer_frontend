@@ -25,8 +25,9 @@ import { useJob } from "@/hooks/jobs";
 import { Button } from "@/components/ui/button";
 import { useIndirectApplications } from "@/hooks/jobs/useIndirectApplications";
 import { DataPagination } from "@/components/data-pagination";
+import ViewIndirectApplication from "./components/ViewIndirectApplication";
 
-const COLUMN_COUNT = 5;
+const COLUMN_COUNT = 6;
 
 const IndirectApplications = () => {
   const { id } = useParams();
@@ -75,6 +76,7 @@ const IndirectApplications = () => {
                   <TableHead>Phone</TableHead>
                   <TableHead>Application Type</TableHead>
                   <TableHead>Applied Date</TableHead>
+                  <TableHead>Documents</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -132,6 +134,9 @@ const IndirectApplications = () => {
                       </TableCell>
                       <TableCell>
                         {formatDate(application.created_at)}
+                      </TableCell>
+                      <TableCell>
+                        <ViewIndirectApplication application={application} />
                       </TableCell>
                     </TableRow>
                   ))
